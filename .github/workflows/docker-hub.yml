@@ -28,6 +28,11 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      - name: Image bauen und Start prüfen
+        run: |
+          docker build -t spotter-arc:test app
+          docker run -d --name spotter -p 8000:8000 -e DATA_DIR=/tmp/data spotter-arc:test
+          curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8000/api/health
 
   build:
     needs: test
