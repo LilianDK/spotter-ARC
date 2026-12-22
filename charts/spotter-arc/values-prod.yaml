@@ -5,4 +5,4 @@
 
 image:
   repository: docker.io/schiggyldk/spotter-arc
-  tag: sha-c76a580
+  tag: sha-3e2c1e4
