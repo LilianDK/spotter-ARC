@@ -3,7 +3,7 @@
 image:
   # Der CI-Workflow setzt Namen und Tag in values.yaml und values-prod.yaml.
   repository: docker.io/schiggyldk/spotter-arc
-  tag: sha-7b884b3
+  tag: sha-78a9c04
   pullPolicy: IfNotPresent
 imagePullSecrets: []
 # Ausschreibungen, Rückmeldungen, Abteilungen, Felder und Testnutzer werden dauerhaft gespeichert.
