@@ -9,5 +9,7 @@ services:
       - "${APP_PORT:-8766}:8000"
     environment:
       DATA_DIR: /data
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Bitte ADMIN_PASSWORD setzen, z. B. in .env}
+      INTAKE_TOKEN: ${INTAKE_TOKEN:-}
     volumes:
       - ./data:/data

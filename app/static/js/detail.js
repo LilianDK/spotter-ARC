@@ -3,7 +3,7 @@ import { $, confirmed, disarm, optionsHtml, showError } from "./dom.js";
 import { api } from "./api.js";
 import { readCustomInputs, renderCustomInputs } from "./custom-fields.js";
 import { todayIso } from "./format.js";
-import { PHASE_HELP, PHASES, state, STATUS, withItem, withoutId } from "./state.js";
+import { canEdit, isAdmin, PHASE_HELP, PHASES, state, STATUS, withItem, withoutId } from "./state.js";
 import { renderTable } from "./table.js";
 import { initVotes, renderVotes } from "./votes.js";
 
@@ -11,6 +11,17 @@ const INPUTS = ["title", "client", "status", "phase", "owner", "deadline", "disc
 const form = $("detail");
 
 const showPhaseHelp = () => { $("phase-help").textContent = PHASE_HELP[form.elements.phase.value]; };
+
+/** Eingaben und Knöpfe an die Rechte des Nutzers anpassen. */
+export function renderRights() {
+  const editable = canEdit();
+  form.querySelectorAll(".input").forEach((input) => { input.disabled = !editable; });
+  form.querySelector("[type=submit]").hidden = !editable;
+  $("cancel").textContent = editable ? "Abbrechen" : "Schließen";
+  $("delete").hidden = !isAdmin() || !state.selectedId;
+  $("add").hidden = !editable;
+  $("remove-examples").hidden = !isAdmin();
+}
 
 /** Formular füllen und zeigen. Ohne id ist es ein neuer Eintrag. */
 function show(tender, heading) {
@@ -23,7 +34,7 @@ function show(tender, heading) {
   $("open-link").hidden = !tender.url;
   if (tender.url) $("open-link").href = tender.url;
   disarm($("delete"));
-  $("delete").hidden = !tender.id;
+  renderRights();
   $("detail-msg").textContent = "";
   form.hidden = false;
   $("detail-empty").hidden = true;

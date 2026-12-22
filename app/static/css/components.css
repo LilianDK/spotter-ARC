@@ -74,6 +74,12 @@ td.title button { padding: 0; border: 0; background: none; color: var(--text); f
 .phases dt { font-weight: var(--weight-bold); }
 .phases dd { margin: var(--space-2) 0 0; color: var(--muted); }
 
+/* ---------- Anmeldung ---------- */
+.login { display: grid; place-items: center; padding: 12vh var(--page-padding-x) var(--space-7); }
+.login-box { display: grid; gap: var(--space-3); width: min(360px, 100%); }
+.login-box label { font: 12px var(--font-mono); color: var(--muted); }
+.login-box .input { margin-top: var(--space-1); font-family: var(--font-sans); }
+
 /* ---------- Admin ---------- */
 #view-admin tbody tr { cursor: default; }
 #view-admin td { vertical-align: middle; }

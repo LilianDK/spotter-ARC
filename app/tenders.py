@@ -1,20 +1,20 @@
 """Ausschreibungen und die Rückmeldungen der Abteilungen."""
 from fastapi import APIRouter, HTTPException
 
+from auth import ADMIN_ONLY, EDITORS, INTAKE, LOGIN_REQUIRED, CurrentUser
 from fields import checked_values
 from models import Tender, TenderIn, VoteIn
 from store import DEPARTMENTS, LOCK, TENDERS, new_id
-from users import CurrentUser
 
 router = APIRouter(prefix="/api")
 
 
-@router.get("/tenders")
+@router.get("/tenders", dependencies=LOGIN_REQUIRED)
 def list_tenders() -> list[Tender]:
     return TENDERS.load()
 
 
-@router.post("/tenders", status_code=201)
+@router.post("/tenders", status_code=201, dependencies=INTAKE)
 def create_tender(data: TenderIn) -> Tender:
     with LOCK:
         data.custom = checked_values(data.custom, {})
@@ -23,7 +23,7 @@ def create_tender(data: TenderIn) -> Tender:
         return tender
 
 
-@router.put("/tenders/{tender_id}")
+@router.put("/tenders/{tender_id}", dependencies=EDITORS)
 def update_tender(tender_id: str, data: TenderIn) -> Tender:
     with LOCK:
         tenders = TENDERS.load()
@@ -35,7 +35,7 @@ def update_tender(tender_id: str, data: TenderIn) -> Tender:
         return tenders[i]
 
 
-@router.delete("/tenders/{tender_id}", status_code=204)
+@router.delete("/tenders/{tender_id}", status_code=204, dependencies=ADMIN_ONLY)
 def delete_tender(tender_id: str) -> None:
     with LOCK:
         tenders = TENDERS.load()
@@ -43,7 +43,7 @@ def delete_tender(tender_id: str) -> None:
         TENDERS.save(tenders)
 
 
-@router.delete("/examples", status_code=204)
+@router.delete("/examples", status_code=204, dependencies=ADMIN_ONLY)
 def delete_examples() -> None:
     with LOCK:
         TENDERS.save([t for t in TENDERS.load() if not t.example])

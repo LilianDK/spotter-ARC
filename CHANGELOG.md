@@ -2,6 +2,18 @@
 
 Neueste Version oben. Der oberste Abschnitt gehört zur Version in `app/VERSION` und wird nach dem Build als GitHub-Release veröffentlicht.
 
+## 0.6.0 (2026-12-22)
+
+**Neu**
+- Anmeldung mit Name und Passwort. Ohne Anmeldung ist nichts mehr lesbar.
+- Der Admin vergibt den Testnutzern Passwörter. „Ansicht als“ gibt es nur noch für den Admin.
+- Rechte gelten jetzt auch für Ausschreibungen: „Nur sehen“ liest und antwortet für die eigene Abteilung, „Sehen und anlegen“ bearbeitet
+  auch Ausschreibungen, löschen darf nur der Admin.
+- Andere Systeme brauchen zum Anlegen von Ausschreibungen einen eigenen Schlüssel.
+
+**Vor dem Update nötig**
+- Das Admin-Passwort als Secret `spotter-arc-auth` im Cluster anlegen (siehe README), sonst kommt niemand hinein.
+
 ## 0.5.0 (2026-12-22)
 
 **Neu**

@@ -36,6 +36,12 @@ spec:
           envFrom:
             - configMapRef:
                 name: {{ include "spotter.fullname" . }}-config
+          env:
+            # Fehlt das Secret, startet die App trotzdem, lässt aber niemanden hinein
+            - name: ADMIN_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ .Values.auth.secretName }}, key: admin-password, optional: true } }
+            - name: INTAKE_TOKEN
+              valueFrom: { secretKeyRef: { name: {{ .Values.auth.secretName }}, key: intake-token, optional: true } }
           readinessProbe:
             httpGet: { path: /healthz, port: http }
             periodSeconds: 10

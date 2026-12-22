@@ -101,8 +101,9 @@ class UserIn(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str = Field(min_length=1, max_length=60)
-    right: Literal["sehen", "anlegen"] = "sehen"   # eigene Felder nur sehen oder auch neue anlegen
-    department: str | None = None              # gibt Rückmeldungen für diese Abteilung
+    right: Literal["sehen", "anlegen"] = "sehen"   # nur sehen oder auch Ausschreibungen und Felder anlegen
+    department: str | None = None                  # gibt Rückmeldungen für diese Abteilung
+    password: str | None = Field(None, min_length=10, max_length=200)   # leer = unverändert
 
 
 class User(BaseModel):
@@ -110,3 +111,23 @@ class User(BaseModel):
     name: str
     right: Literal["sehen", "anlegen", "admin"]
     department: str | None = None
+    has_password: bool = False   # ohne Passwort ist keine Anmeldung möglich
+
+
+class StoredUser(BaseModel):
+    """Nutzer, wie er gespeichert wird. Verlässt die App nur über public(), also ohne Passwort-Hash."""
+    id: str
+    name: str
+    right: Literal["sehen", "anlegen", "admin"]
+    department: str | None = None
+    password_hash: str | None = None
+
+    def public(self) -> User:
+        return User(**self.model_dump(exclude={"password_hash"}), has_password=bool(self.password_hash) or self.right == "admin")
+
+
+class LoginIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(max_length=60)
+    password: str = Field(max_length=200)

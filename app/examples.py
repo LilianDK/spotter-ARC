@@ -1,7 +1,7 @@
 """Startwerte für den ersten Start: Abteilungen, Testnutzer und erfundene Ausschreibungen."""
 from datetime import date, timedelta
 
-from models import Department, Tender, User
+from models import Department, StoredUser, Tender
 
 A, B = "abteilung-1", "abteilung-2"
 
@@ -11,10 +11,10 @@ def departments() -> list[Department]:
     return [Department(id=A, name="Abteilung 1"), Department(id=B, name="Abteilung 2")]
 
 
-def users() -> list[User]:
+def users() -> list[StoredUser]:
     return [
-        User(id="test-sehen", name="Testnutzer (sehen)", right="sehen", department=A),
-        User(id="test-anlegen", name="Testnutzer (anlegen)", right="anlegen", department=B),
+        StoredUser(id="test-sehen", name="Testnutzer (sehen)", right="sehen", department=A),
+        StoredUser(id="test-anlegen", name="Testnutzer (anlegen)", right="anlegen", department=B),
     ]
 
 

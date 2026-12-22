@@ -13,7 +13,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel
 
 import examples
-from models import CustomField, Department, Tender, User
+from models import CustomField, Department, StoredUser, Tender
 
 DATA_DIR = Path(os.getenv("DATA_DIR", "./data"))
 LOCK = threading.Lock()
@@ -60,4 +60,4 @@ def require_unique_name(name: str, others: list) -> None:
 TENDERS = Collection("tenders.json", Tender, examples.tenders, "Diese Ausschreibung gibt es nicht mehr.")
 DEPARTMENTS = Collection("departments.json", Department, examples.departments, "Diese Abteilung gibt es nicht.")
 FIELDS = Collection("fields.json", CustomField, list, "Dieses Feld gibt es nicht mehr.")
-USERS = Collection("users.json", User, examples.users, "Diesen Testnutzer gibt es nicht mehr.")
+USERS = Collection("users.json", StoredUser, examples.users, "Diesen Testnutzer gibt es nicht mehr.")

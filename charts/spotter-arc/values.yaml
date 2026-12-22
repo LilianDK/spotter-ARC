@@ -12,6 +12,9 @@ persistence:
   size: 1Gi
   storageClass: "" # leer = Standard-StorageClass des Clusters
   accessMode: ReadWriteOnce
+# Zugangsdaten: Secret im selben Namespace, von Hand angelegt (siehe README), nie im Repo.
+auth:
+  secretName: spotter-arc-auth
 # Externer Zugriff läuft über HTTPRoute/ListenerSet der Plattform (Gateway API),
 # die auf den Service der App zeigt.
 service:

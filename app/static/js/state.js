@@ -11,13 +11,13 @@ export const PHASE_HELP = {
 };
 export const VOTES = { offen: "Offen", anbieten: "Anbieten", ablehnen: "Ablehnen" };
 export const FIELD_TYPES = { text: "Text", number: "Zahl", date: "Datum", boolean: "Ja/Nein", select: "Auswahl" };
-export const RIGHTS = { sehen: "Felder sehen", anlegen: "Felder sehen und anlegen" };
+export const RIGHTS = { sehen: "Nur sehen", anlegen: "Sehen und anlegen" };
 
 export const state = {
   departments: [],                     // zwei Abteilungen, Namen vergibt der Admin
   fields: [],                          // vom Admin definierte Felder
   users: [],
-  userId: "admin",                     // gewählter Testnutzer, noch keine Anmeldung
+  userId: null,                        // angemeldeter Nutzer, beim Admin der unter „Ansicht als“ gewählte
   tenders: [],
   selectedId: null,                    // null = nichts gewählt oder neuer Eintrag
   filter: "aktuell",
@@ -26,6 +26,8 @@ export const state = {
 };
 
 export const currentUser = () => state.users.find((u) => u.id === state.userId);
+export const isAdmin = () => currentUser()?.right === "admin";
+export const canEdit = () => ["admin", "anlegen"].includes(currentUser()?.right);
 
 // Listen immer ersetzen statt verändern: Eintrag mit gleicher id austauschen, sonst anhängen
 export const withItem = (list, item) =>

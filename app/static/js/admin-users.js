@@ -8,10 +8,12 @@ const form = $("user-form");
 const departmentOptions = (selected) => optionsHtml([["", "Keine"], ...state.departments.map((d) => [d.id, d.name])], selected);
 
 function row(u) {
-  if (u.right === "admin") return `<tr><td><strong>${esc(u.name)}</strong></td><td>Alles</td><td>Beide</td><td></td></tr>`;
+  if (u.right === "admin") return `<tr><td><strong>${esc(u.name)}</strong></td><td>Alles</td><td>Beide</td><td></td><td></td></tr>`;
   return `<tr data-id="${esc(u.id)}"><td><strong>${esc(u.name)}</strong></td>
     <td><select class="input compact" name="right" aria-label="Recht von ${esc(u.name)}">${optionsHtml(Object.entries(RIGHTS), u.right)}</select></td>
     <td><select class="input compact" name="department" aria-label="Abteilung von ${esc(u.name)}">${departmentOptions(u.department)}</select></td>
+    <td><input class="input compact" name="password" type="password" maxlength="200" autocomplete="new-password"
+      placeholder="${u.has_password ? "gesetzt, neues eingeben" : "noch keins"}" aria-label="Neues Passwort für ${esc(u.name)}"></td>
     <td class="actions"><button class="ghost" type="button" data-action="remove">Löschen</button></td></tr>`;
 }
 
@@ -20,15 +22,23 @@ export function renderUsers() {
   form.elements.department.innerHTML = departmentOptions(form.elements.department.value);
 }
 
+/** Leer heißt: kein neues Passwort. */
+function checkedPassword(value) {
+  if (value && value.trim().length < 10) throw new Error("Das Passwort braucht mindestens 10 Zeichen.");
+  return value || null;
+}
+
 async function create() {
-  const { name, right, department } = form.elements;
+  const { name, right, department, password } = form.elements;
   if (!name.value.trim()) throw new Error("Bitte einen Namen eintragen.");
-  const user = await api.createUser({ name: name.value.trim(), right: right.value, department: department.value || null });
+  const user = await api.createUser({ name: name.value.trim(), right: right.value, department: department.value || null,
+    password: checkedPassword(password.value) });
   state.users = withItem(state.users, user);
   form.reset();
 }
 
 async function change(id, values) {
+  checkedPassword(values.password);
   const { name, right, department } = state.users.find((u) => u.id === id);
   state.users = withItem(state.users, await api.updateUser(id, { name, right, department, ...values }));
 }
