@@ -51,6 +51,10 @@
       <input id="search" class="input" type="search" placeholder="Suchen" aria-label="Ausschreibungen durchsuchen">
       <button id="add" class="primary" type="button">+ Ausschreibung</button>
     </div>
+    <details class="phases">
+      <summary>Was bedeuten die Phasen?</summary>
+      <dl id="phase-list"></dl>
+    </details>
     <div id="list-msg" class="msg" role="status" hidden></div>
     <div class="table-wrap">
       <table>
@@ -73,7 +77,8 @@
     <label class="wide">Titel <input name="title" class="input" maxlength="300"></label>
     <label class="wide">Auftraggeber <input name="client" class="input" maxlength="200"></label>
     <label>Status <select name="status" class="input"></select></label>
-    <label>Phase <select name="phase" class="input"></select></label>
+    <label>Phase <select name="phase" class="input" aria-describedby="phase-help"></select></label>
+    <p id="phase-help" class="phase-help wide"></p>
     <label class="wide">Verantwortlich <input name="owner" class="input" maxlength="200"></label>
     <label>Abgabefrist <input name="deadline" class="input" type="date"></label>
     <label>Entdeckt am <input name="discovered" class="input" type="date"></label>

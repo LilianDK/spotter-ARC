@@ -1,7 +1,7 @@
 # spotter-ARC
 
 Übersicht der Ausschreibungen, die gerade entdeckt und für ein Angebot (Bid) evaluiert werden.
-Die Technik folgt quackflow-F14, der Look app-portal (nur dunkel). **Erster Entwurf (0.4.0).**
+Die Technik folgt quackflow-F14, der Look app-portal (nur dunkel). **Erster Entwurf (0.4.1).**
 
 ## Start
 
@@ -52,6 +52,7 @@ Die Daten liegen auf einem PVC, deshalb läuft genau ein Pod. Das PVC bleibt erh
 
 - Status: Entdeckt, In Evaluierung, Bid, No-Bid. Die Ansicht „Aktuell“ zeigt die ersten beiden.
 - Phase je Ausschreibung: Forming, Storming, Norming, Performing (nach Tuckman), unabhängig vom Status.
+  Die Erklärungen dazu stehen in `app/static/js/state.js` (`PHASE_HELP`).
 - Zwei Abteilungen melden je Ausschreibung zurück, ob sie anbieten wollen oder ablehnen (sonst „Offen“). Alle sehen beide
   Antworten, ändern darf sie nur die eigene Abteilung oder der Admin. Der Status der Ausschreibung bleibt davon unberührt.
   Die Klarnamen vergibt der Admin, sie stehen nur im Datenordner und nie im Code oder Image.

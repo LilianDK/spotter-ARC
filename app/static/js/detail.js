@@ -1,7 +1,7 @@
 // Detailansicht rechts: ansehen, bearbeiten, anlegen, löschen
 import { $, errorHtml, esc } from "./dom.js";
 import { api } from "./api.js";
-import { PHASES, state, STATUS, VOTES } from "./state.js";
+import { PHASE_HELP, PHASES, state, STATUS, VOTES } from "./state.js";
 import { renderTable, todayIso } from "./table.js";
 
 const FIELDS = ["title", "client", "status", "phase", "owner", "deadline", "discovered", "volume_eur", "source", "url", "notes"];
@@ -70,11 +70,14 @@ async function vote(e) {
   }
 }
 
+const showPhaseHelp = () => { $("phase-help").textContent = PHASE_HELP[form.elements.phase.value]; };
+
 function fill(t, heading) {
   renderVotes();
   $("custom-inputs").innerHTML = state.fields.map((f) => customInput(f, t.custom?.[f.id])).join("");
   $("custom-inputs").hidden = !state.fields.length;
   FIELDS.forEach((f) => { form.elements[f].value = t[f] ?? ""; });
+  showPhaseHelp();
   $("detail-heading").textContent = heading;
   $("open-link").hidden = !t.url;
   if (t.url) $("open-link").href = t.url;
@@ -156,6 +159,7 @@ export function initDetail() {
   const options = (names) => Object.entries(names).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
   form.elements.status.innerHTML = options(STATUS);
   form.elements.phase.innerHTML = options(PHASES);
+  form.elements.phase.addEventListener("change", showPhaseHelp);
   form.addEventListener("submit", save);
   $("votes").addEventListener("click", vote);
   $("add").addEventListener("click", openNew);

@@ -1,6 +1,6 @@
 // Tabelle mit Filter, Suche und Sortierung
 import { $, esc } from "./dom.js";
-import { PHASES, state, STATUS, VOTES } from "./state.js";
+import { PHASE_HELP, PHASES, state, STATUS, VOTES } from "./state.js";
 
 const FILTERS = {
   aktuell: ["Aktuell", ["entdeckt", "evaluierung"]],
@@ -64,11 +64,12 @@ function customCell(f, value) {
 }
 
 // Vier Striche, gefüllt bis zur aktuellen Phase
-function phaseCell(phase) {
+function phaseBars(phase) {
   const reached = Object.keys(PHASES).indexOf(phase);
   const bars = Object.keys(PHASES).map((_, i) => `<i${i <= reached ? ' class="on"' : ""}></i>`).join("");
-  return `<td class="nowrap">${PHASES[phase]}<span class="phase" aria-hidden="true">${bars}</span></td>`;
+  return `<span class="phase" aria-hidden="true">${bars}</span>`;
 }
+const phaseCell = (phase) => `<td class="nowrap" title="${PHASE_HELP[phase]}">${PHASES[phase]}${phaseBars(phase)}</td>`;
 
 // Eine Zeile je Abteilung, damit alle sehen, wer anbieten will
 function votesCell(votes) {
@@ -111,6 +112,8 @@ export function renderTable() {
 }
 
 export function initTable(onSelect) {
+  $("phase-list").innerHTML = Object.entries(PHASES).map(([key, name]) =>
+    `<div><dt>${name}${phaseBars(key)}</dt><dd>${PHASE_HELP[key]}</dd></div>`).join("");
   $("filters").addEventListener("click", (e) => {
     const key = e.target.closest("[data-filter]")?.dataset.filter;
     if (!key) return;

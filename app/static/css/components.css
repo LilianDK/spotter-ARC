@@ -73,6 +73,14 @@ td.title button { padding: 0; border: 0; background: none; color: var(--text); f
 .phase i { width: 16px; height: 4px; border-radius: 2px; background: var(--line); }
 .phase i.on { background: var(--primary); box-shadow: 0 0 6px var(--glow); }
 
+.phase-help { margin: calc(var(--space-1) * -1) 0 0; font-size: var(--text-sm); color: var(--muted); }
+.phases { margin-bottom: var(--space-3); font-size: var(--text-sm); }
+.phases summary { width: fit-content; color: var(--link); cursor: pointer; }
+.phases summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.phases dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-3) var(--space-5); margin: var(--space-3) 0 0; }
+.phases dt { font-weight: var(--weight-bold); }
+.phases dd { margin: var(--space-2) 0 0; color: var(--muted); }
+
 /* ---------- Kopfzeile: Ansichten und Testnutzer ---------- */
 .topbar { gap: var(--space-4); }
 .nav { display: flex; gap: var(--space-4); margin-left: var(--space-4); }
