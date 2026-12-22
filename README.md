@@ -29,6 +29,11 @@ Fertiges Image starten:
 docker run -d -p 8766:8000 -e DATA_DIR=/data -v spotter-data:/data <benutzer>/spotter-arc:latest
 ```
 
+## Release Notes
+
+Neue Funktionen und Korrekturen je Version stehen in [`CHANGELOG.md`](CHANGELOG.md) und, zusammen mit der SBOM, unter *Releases* auf
+GitHub. Ein Test schlägt fehl, wenn zur Version in `app/VERSION` der Abschnitt fehlt.
+
 ## SBOM
 
 Die SBOM (Software Bill of Materials) listet alle Pakete im Image mit Version und Lizenz, im Format SPDX. Sie entsteht bei jedem

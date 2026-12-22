@@ -4,6 +4,7 @@
 # Läuft bei jedem Push auf main (Tags "latest" und "sha-xxxxxxx") und bei Versions-Tags wie v1.1.0 (Tag "1.1.0").
 # Danach schreibt er Image-Namen und Tag in charts/spotter-arc -> Argo CD synct (GitOps).
 # Zu jedem Image entsteht eine SBOM (Stückliste aller Pakete): am Image auf Docker Hub und als Datei in sbom/.
+# Der oberste Abschnitt aus CHANGELOG.md erscheint mit der SBOM als GitHub-Release zur Version in app/VERSION.
 # Bei Pull Requests wird nur getestet und gebaut.
 name: Docker Hub
 
@@ -20,7 +21,7 @@ env:
   DOCKERHUB_USER: schiggyldk   # derselbe Benutzer wie bei quackflow-F14
 
 permissions:
-  contents: write    # um Image-Tag und SBOM zurückzuschreiben
+  contents: write    # um Image-Tag und SBOM zurückzuschreiben und Releases anzulegen
 
 jobs:
   test:
@@ -103,3 +104,16 @@ jobs:
           git diff --cached --quiet || git commit -m "deploy: spotter-arc ${TAG}"
           git pull --rebase
           git push
+      - name: Release Notes und SBOM als GitHub-Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(cat app/VERSION)
+          awk '/^## /{n++; next} n==1' CHANGELOG.md > /tmp/notes.md
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release edit "v$VERSION" --notes-file /tmp/notes.md
+            gh release upload "v$VERSION" sbom/spotter-arc.spdx.json --clobber
+          else
+            gh release create "v$VERSION" sbom/spotter-arc.spdx.json --target "$GITHUB_SHA" \
+              --title "spotter-ARC $VERSION" --notes-file /tmp/notes.md
+          fi
