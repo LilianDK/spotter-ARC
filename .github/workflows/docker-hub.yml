@@ -2,6 +2,7 @@
 # Der Docker-Hub-Benutzername steht unten in env. Einmalig in GitHub unter Settings > Secrets and variables > Actions anlegen:
 #   DOCKERHUB_TOKEN     Docker-Hub-Zugriffstoken (Account Settings > Personal access tokens, Recht "Read & Write")
 # Läuft bei jedem Push auf main (Tags "latest" und "sha-xxxxxxx") und bei Versions-Tags wie v1.1.0 (Tag "1.1.0").
+# Danach schreibt er Image-Namen und Tag in charts/spotter-arc -> Argo CD synct (GitOps).
 # Bei Pull Requests wird nur getestet und gebaut.
 name: Docker Hub
 
@@ -9,7 +10,7 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-    paths-ignore: ["**.md"]
+    paths-ignore: ["charts/**", "argocd/**", "**.md"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -18,7 +19,7 @@ env:
   DOCKERHUB_USER: schiggyldk   # derselbe Benutzer wie bei quackflow-F14
 
 permissions:
-  contents: read
+  contents: write    # um den Image-Tag in den Chart zurückzuschreiben
 
 jobs:
   test:
@@ -70,3 +71,26 @@ jobs:
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  # GitOps: neuen Tag in den Chart schreiben -> Argo CD synct automatisch
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image-Tag in values.yaml und values-prod.yaml aktualisieren
+        env:
+          CHART: charts/spotter-arc
+          REPO: docker.io/${{ env.DOCKERHUB_USER }}/spotter-arc
+        run: |
+          export TAG="sha-${GITHUB_SHA::7}"
+          for f in "$CHART/values.yaml" "$CHART/values-prod.yaml"; do
+            yq -i '.image.tag = strenv(TAG) | .image.repository = strenv(REPO)' "$f"
+          done
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$CHART"
+          git diff --cached --quiet || git commit -m "deploy: spotter-arc ${TAG}"
+          git pull --rebase
+          git push

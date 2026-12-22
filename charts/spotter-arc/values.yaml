@@ -1,0 +1,24 @@
+# Standardwerte. Im Cluster werden sie durch values-prod.yaml überschrieben.
+
+image:
+  # Der CI-Workflow setzt Namen und Tag in values.yaml und values-prod.yaml.
+  repository: docker.io/schiggyldk/spotter-arc
+  tag: sha-c76a580
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+# Ausschreibungen, Rückmeldungen, Abteilungen, Felder und Testnutzer werden dauerhaft gespeichert.
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClass: "" # leer = Standard-StorageClass des Clusters
+  accessMode: ReadWriteOnce
+# Externer Zugriff läuft über HTTPRoute/ListenerSet der Plattform (Gateway API),
+# die auf den Service der App zeigt.
+service:
+  port: 80
+resources:
+  requests: {cpu: 50m, memory: 128Mi}
+  limits: {memory: 256Mi}
+nodeSelector: {}
+tolerations: []
+affinity: {}

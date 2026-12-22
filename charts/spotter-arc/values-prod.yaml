@@ -1,0 +1,8 @@
+# Werte für den Cluster.
+# In Argo CD: Path = charts/spotter-arc, Helm Values Files = values-prod.yaml
+# Änderung committen + pushen -> Argo CD synct.
+# image.repository und image.tag werden vom CI-Workflow (docker-hub.yml) automatisch gesetzt.
+
+image:
+  repository: docker.io/schiggyldk/spotter-arc
+  tag: sha-c76a580

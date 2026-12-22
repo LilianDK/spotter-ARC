@@ -29,6 +29,23 @@ Fertiges Image starten:
 docker run -d -p 8766:8000 -e DATA_DIR=/data -v spotter-data:/data <benutzer>/spotter-arc:latest
 ```
 
+## Kubernetes mit Helm und Argo CD
+
+Push auf `main` → Tests → Image auf Docker Hub → Tag in [`values-prod.yaml`](charts/spotter-arc/values-prod.yaml) → Argo CD synct.
+Werte für das Formular in Argo CD:
+
+| Feld | Wert |
+|---|---|
+| Repository URL | `https://github.com/LilianDK/spotter-ARC` |
+| Revision | `main` |
+| Path | `charts/spotter-arc` |
+| Cluster URL | `https://kubernetes.default.svc` |
+| Namespace | `spotter-arc` (mit *Auto-Create Namespace*) |
+| Helm → Values Files | `values-prod.yaml` |
+
+Von außen erreichbar wird die App über eine HTTPRoute der Plattform auf den Service `spotter-arc` (Port 80).
+Die Daten liegen auf einem PVC, deshalb läuft genau ein Pod. Das PVC bleibt erhalten, wenn die App gelöscht wird.
+
 ## Stand
 
 - Status: Entdeckt, In Evaluierung, Bid, No-Bid. Die Ansicht „Aktuell“ zeigt die ersten beiden.
@@ -41,4 +58,4 @@ docker run -d -p 8766:8000 -e DATA_DIR=/data -v spotter-data:/data <benutzer>/sp
 - **Keine Anmeldung:** Der Testnutzer wird im Browser gewählt (Header `X-Test-User`). Das schützt keine Daten.
 - Einträge werden von Hand gepflegt und in `data/*.json` gespeichert.
 - Beim ersten Start erscheinen erfundene, als „Beispiel“ gekennzeichnete Einträge.
-- Noch nicht enthalten: Anbindung an eine Datenquelle, Anmeldung, Helm-Chart.
+- Noch nicht enthalten: Anbindung an eine Datenquelle, Anmeldung.
