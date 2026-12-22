@@ -1,4 +1,4 @@
-"""Ausschreibungen, eigene Felder und Testnutzer als JSON-Dateien im Datenordner speichern (genau ein Prozess schreibt)."""
+"""Ausschreibungen, Abteilungen, eigene Felder und Testnutzer als JSON-Dateien im Datenordner speichern (genau ein Prozess schreibt)."""
 import json
 import math
 import os
@@ -7,13 +7,15 @@ from datetime import date, timedelta
 from pathlib import Path
 from uuid import uuid4
 
-from models import CustomField, CustomFieldIn, FieldChange, Phase, Status, Tender, TenderIn, User, UserIn
+from models import CustomField, CustomFieldIn, Department, DepartmentIn, FieldChange, Phase, Status, Tender, TenderIn, User, UserIn
 
 DATA_DIR = Path(os.getenv("DATA_DIR", "./data"))
 ADMIN = User(id="admin", name="Admin", right="admin")
+# Zwei feste Abteilungen. Die Klarnamen vergibt der Admin, sie stehen nur im Datenordner.
+DEFAULT_DEPARTMENTS = [Department(id="abteilung-1", name="Abteilung 1"), Department(id="abteilung-2", name="Abteilung 2")]
 DEFAULT_USERS = [
-    User(id="test-sehen", name="Testnutzer (sehen)", right="sehen"),
-    User(id="test-anlegen", name="Testnutzer (anlegen)", right="anlegen"),
+    User(id="test-sehen", name="Testnutzer (sehen)", right="sehen", department="abteilung-1"),
+    User(id="test-anlegen", name="Testnutzer (anlegen)", right="anlegen", department="abteilung-2"),
 ]
 _lock = threading.Lock()
 
@@ -52,8 +54,11 @@ def _examples() -> list[Tender]:
         ("Austausch von Netzwerkhardware", "Kreis Beispielland", Status.no_bid, 8, 15, 210000, "Person B", "Passt nicht zum Portfolio."),
     ]
     phases = [Phase.norming, Phase.storming, Phase.forming, Phase.forming, Phase.forming, Phase.performing, Phase.storming]
+    a, b = (d.id for d in DEFAULT_DEPARTMENTS)
+    votes = [{a: "anbieten", b: "anbieten"}, {a: "anbieten", b: "ablehnen"}, {b: "anbieten"}, {}, {},
+             {a: "anbieten", b: "anbieten"}, {a: "ablehnen", b: "ablehnen"}]
     return [
-        Tender(id=f"beispiel-{i}", example=True, title=title, client=client, source="Beispielportal", status=status, phase=phases[i - 1],
+        Tender(id=f"beispiel-{i}", example=True, title=title, client=client, source="Beispielportal", status=status, phase=phases[i - 1], votes=votes[i - 1],
                deadline=None if due is None else today + timedelta(days=due), discovered=today - timedelta(days=age),
                volume_eur=volume, owner=owner, notes=notes)
         for i, (title, client, status, due, age, volume, owner, notes) in enumerate(rows, 1)
@@ -117,9 +122,24 @@ def update(tender_id: str, data: TenderIn) -> Tender | None:
         for i, old in enumerate(tenders):
             if old.id == tender_id:
                 data.custom = _check_custom(data.custom, old.custom)
-                tenders[i] = Tender(id=old.id, example=old.example, **data.model_dump())
+                tenders[i] = Tender(id=old.id, example=old.example, votes=old.votes, **data.model_dump())
                 _save(tenders)
                 return tenders[i]
+    return None
+
+
+def set_vote(tender_id: str, department_id: str, vote: str | None) -> Tender | None:
+    with _lock:
+        if department_id not in {d.id for d in _load_departments()}:
+            return None
+        tenders = _load()
+        for tender in tenders:
+            if tender.id == tender_id:
+                tender.votes.pop(department_id, None)
+                if vote:
+                    tender.votes[department_id] = vote
+                _save(tenders)
+                return tender
     return None
 
 
@@ -136,6 +156,28 @@ def delete(tender_id: str) -> bool:
 def delete_examples() -> None:
     with _lock:
         _save([t for t in _load() if not t.example])
+
+
+# ---------- Abteilungen ----------
+def _load_departments() -> list[Department]:
+    return _read("departments.json", Department, lambda: list(DEFAULT_DEPARTMENTS))
+
+
+def list_departments() -> list[Department]:
+    with _lock:
+        return _load_departments()
+
+
+def rename_department(department_id: str, data: DepartmentIn) -> Department | None:
+    with _lock:
+        departments = _load_departments()
+        for i, old in enumerate(departments):
+            if old.id == department_id:
+                _unique(data.name, departments[:i] + departments[i + 1:])
+                departments[i] = Department(id=old.id, name=data.name)
+                _write("departments.json", departments)
+                return departments[i]
+    return None
 
 
 # ---------- Eigene Felder ----------
@@ -202,10 +244,16 @@ def list_users() -> list[User]:
         return [ADMIN] + _load_users()
 
 
+def _check_department(department_id: str | None) -> None:
+    if department_id is not None and department_id not in {d.id for d in _load_departments()}:
+        raise ValueError("Diese Abteilung gibt es nicht.")
+
+
 def create_user(data: UserIn) -> User:
     with _lock:
         users = _load_users()
         _unique(data.name, [ADMIN] + users)
+        _check_department(data.department)
         user = User(id=uuid4().hex, **data.model_dump())
         _write("users.json", users + [user])
         return user
@@ -217,6 +265,7 @@ def update_user(user_id: str, data: UserIn) -> User | None:
         for i, old in enumerate(users):
             if old.id == user_id:
                 _unique(data.name, [ADMIN] + users[:i] + users[i + 1:])
+                _check_department(data.department)
                 users[i] = User(id=old.id, **data.model_dump())
                 _write("users.json", users)
                 return users[i]

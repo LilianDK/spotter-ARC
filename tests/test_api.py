@@ -100,3 +100,38 @@ def test_only_admin_manages_users(client):
     assert client.post("/api/fields", json={"name": "F"}, headers=as_user(user["id"])).status_code == 403
     assert client.delete(path).status_code == 204
     assert client.delete("/api/users/admin").status_code == 404
+
+
+def test_departments_vote_only_for_themselves(client):
+    t = client.post("/api/tenders", json={"title": "x"}).json()
+    assert t["votes"] == {}
+    path = f"/api/tenders/{t['id']}/votes/"
+    yes, no = {"vote": "anbieten"}, {"vote": "ablehnen"}
+    assert client.put(path + "abteilung-1", json=yes, headers=as_user("test-sehen")).status_code == 200
+    assert client.put(path + "abteilung-2", json=yes, headers=as_user("test-sehen")).status_code == 403
+    voted = client.put(path + "abteilung-2", json=no, headers=as_user("test-anlegen")).json()
+    assert voted["votes"] == {"abteilung-1": "anbieten", "abteilung-2": "ablehnen"}
+    # Bearbeiten der Ausschreibung ändert die Rückmeldungen nicht, auch nicht mit mitgeschicktem votes
+    assert client.put(f"/api/tenders/{t['id']}", json={**t, "title": "y"}).json()["votes"] == voted["votes"]
+    assert client.put(path + "abteilung-1", json={"vote": None}).json()["votes"] == {"abteilung-2": "ablehnen"}
+    assert client.put(path + "abteilung-3", json=yes).status_code == 404
+    assert client.put(path + "abteilung-1", json={"vote": "vielleicht"}).status_code == 422
+    assert client.put(path + "abteilung-1", json={}).status_code == 422
+
+
+def test_admin_names_departments(client):
+    path = "/api/departments/abteilung-1"
+    assert client.put(path, json={"name": "A"}, headers=as_user("test-sehen")).status_code == 403
+    assert client.put(path, json={"name": "abteilung 2"}).status_code == 400
+    assert client.put(path, json={"name": " Klarname "}).json() == {"id": "abteilung-1", "name": "Klarname"}
+    assert [d["name"] for d in client.get("/api/departments").json()] == ["Klarname", "Abteilung 2"]
+    assert client.post("/api/users", json={"name": "N", "department": "abteilung-9"}).status_code == 400
+
+
+def test_reads_data_from_before_departments(client, tmp_path):
+    (tmp_path / "tenders.json").write_text('[{"id": "alt", "title": "Alt", "discovered": "2026-12-01"}]', encoding="utf-8")
+    (tmp_path / "users.json").write_text('[{"id": "u", "name": "U", "right": "sehen"}]', encoding="utf-8")
+    assert client.get("/api/tenders").json()[0]["votes"] == {}
+    assert client.get("/api/users").json()[1]["department"] is None
+    vote = client.put("/api/tenders/alt/votes/abteilung-1", json={"vote": "anbieten"}, headers=as_user("u"))
+    assert vote.status_code == 403

@@ -1,7 +1,7 @@
 // Detailansicht rechts: ansehen, bearbeiten, anlegen, löschen
 import { $, errorHtml, esc } from "./dom.js";
 import { api } from "./api.js";
-import { PHASES, state, STATUS } from "./state.js";
+import { PHASES, state, STATUS, VOTES } from "./state.js";
 import { renderTable, todayIso } from "./table.js";
 
 const FIELDS = ["title", "client", "status", "phase", "owner", "deadline", "discovered", "volume_eur", "source", "url", "notes"];
@@ -37,7 +37,41 @@ function readCustom() {
   return custom;
 }
 
+/** Rückmeldung der Abteilungen, wird sofort gespeichert. Jeder sieht beide, ändern darf nur die eigene Abteilung. */
+export function renderVotes() {
+  const t = state.tenders.find((x) => x.id === state.selectedId);
+  $("votes").hidden = !t;
+  if (!t) return;
+  const user = state.users.find((u) => u.id === state.userId);
+  $("votes").innerHTML = '<span class="label">Will die Abteilung anbieten?</span>' + state.departments.map((d) => {
+    const allowed = user?.right === "admin" || user?.department === d.id;
+    const buttons = Object.entries(VOTES).map(([key, label]) =>
+      `<button type="button" data-vote="${key}" aria-pressed="${key === (t.votes[d.id] ?? "offen")}"${allowed ? "" : " disabled"}>${label}</button>`);
+    return `<div class="vote-row" role="group" aria-label="${esc(d.name)}" data-department="${esc(d.id)}">
+      <span>${esc(d.name)}</span><div class="choice">${buttons.join("")}</div></div>`;
+  }).join("");
+}
+
+async function vote(e) {
+  const button = e.target.closest("[data-vote]");
+  if (!button) return;
+  const department = button.closest("[data-department]").dataset.department;
+  const choice = button.dataset.vote;
+  const id = state.selectedId;
+  try {
+    const { votes } = await api.vote(id, department, choice === "offen" ? null : choice);
+    state.tenders = state.tenders.map((t) => (t.id === id ? { ...t, votes } : t));
+    $("detail-msg").textContent = "";
+    renderVotes();
+    renderTable();
+    if (state.selectedId === id) $("votes").querySelector(`[data-department="${CSS.escape(department)}"] [data-vote="${choice}"]`)?.focus();
+  } catch (err) {
+    $("detail-msg").innerHTML = errorHtml(err.message);
+  }
+}
+
 function fill(t, heading) {
+  renderVotes();
   $("custom-inputs").innerHTML = state.fields.map((f) => customInput(f, t.custom?.[f.id])).join("");
   $("custom-inputs").hidden = !state.fields.length;
   FIELDS.forEach((f) => { form.elements[f].value = t[f] ?? ""; });
@@ -123,6 +157,7 @@ export function initDetail() {
   form.elements.status.innerHTML = options(STATUS);
   form.elements.phase.innerHTML = options(PHASES);
   form.addEventListener("submit", save);
+  $("votes").addEventListener("click", vote);
   $("add").addEventListener("click", openNew);
   $("cancel").addEventListener("click", closeDetail);
   $("delete").addEventListener("click", remove);

@@ -1,6 +1,7 @@
-// Admin-Ansicht: eigene Felder und Testnutzer
+// Admin-Ansicht: Abteilungen, eigene Felder und Testnutzer
 import { $, errorHtml, esc, settings } from "./dom.js";
 import { api } from "./api.js";
+import { renderVotes } from "./detail.js";
 import { FIELD_TYPES, RIGHTS, state } from "./state.js";
 
 const fieldForm = $("field-form");
@@ -11,6 +12,9 @@ const right = () => state.users.find((u) => u.id === state.userId)?.right;
 const options = (names, selected) => Object.entries(names).map(([k, v]) =>
   `<option value="${k}"${k === selected ? " selected" : ""}>${v}</option>`).join("");
 
+const departmentOptions = (selected) => '<option value="">Keine</option>' + state.departments.map((d) =>
+  `<option value="${esc(d.id)}"${d.id === selected ? " selected" : ""}>${esc(d.name)}</option>`).join("");
+
 function fieldRow(f) {
   const actions = right() === "admin"
     ? '<button class="ghost" type="button" data-action="edit">Ändern</button><button class="ghost" type="button" data-action="remove">Löschen</button>' : "";
@@ -20,9 +24,10 @@ function fieldRow(f) {
 }
 
 function userRow(u) {
-  if (u.right === "admin") return `<tr><td><strong>${esc(u.name)}</strong></td><td>Alles</td><td></td></tr>`;
+  if (u.right === "admin") return `<tr><td><strong>${esc(u.name)}</strong></td><td>Alles</td><td>Beide</td><td></td></tr>`;
   return `<tr data-id="${esc(u.id)}"><td><strong>${esc(u.name)}</strong></td>
-    <td><select class="select" aria-label="Recht von ${esc(u.name)}">${options(RIGHTS, u.right)}</select></td>
+    <td><select class="select" name="right" aria-label="Recht von ${esc(u.name)}">${options(RIGHTS, u.right)}</select></td>
+    <td><select class="select" name="department" aria-label="Abteilung von ${esc(u.name)}">${departmentOptions(u.department)}</select></td>
     <td class="actions"><button class="ghost" type="button" data-action="remove">Löschen</button></td></tr>`;
 }
 
@@ -34,8 +39,15 @@ export function renderAdmin() {
   $("fields-empty").hidden = state.fields.length > 0;
   fieldForm.hidden = right() === "sehen";
   $("fields-readonly").hidden = right() !== "sehen";
+  $("departments-panel").hidden = right() !== "admin";
   $("users-panel").hidden = right() !== "admin";
   $("user-rows").innerHTML = state.users.map(userRow).join("");
+  userForm.elements.department.innerHTML = departmentOptions(userForm.elements.department.value);
+}
+
+export function renderDepartments() {
+  $("department-inputs").innerHTML = state.departments.map((d, i) =>
+    `<label>Abteilung ${i + 1} <input class="input" maxlength="60" data-id="${esc(d.id)}" value="${esc(d.name)}"></label>`).join("");
 }
 
 function showFieldForm(f) {
@@ -81,8 +93,10 @@ export function initAdmin() {
     state.userId = e.target.value;
     settings.set("test-user", state.userId);
     showFieldForm(null);
-    $("field-msg").textContent = $("user-msg").textContent = "";
+    $("department-msg").textContent = $("field-msg").textContent = $("user-msg").textContent = "";
+    renderDepartments();
     renderAdmin();
+    renderVotes();
   });
 
   fieldForm.elements.type.addEventListener("change", (e) => { $("options-label").hidden = e.target.value !== "select"; });
@@ -116,21 +130,37 @@ export function initAdmin() {
     }
   });
 
+  $("department-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inputs = [...$("department-inputs").querySelectorAll("input")];
+    run("department-msg", async () => {
+      if (inputs.some((i) => !i.value.trim())) throw new Error("Bitte beiden Abteilungen einen Namen geben.");
+      for (const input of inputs) {
+        const old = state.departments.find((d) => d.id === input.dataset.id);
+        if (old.name === input.value.trim()) continue;
+        const saved = await api.renameDepartment(old.id, input.value.trim());
+        state.departments = state.departments.map((d) => (d.id === saved.id ? saved : d));
+      }
+    }, "Namen gespeichert.");
+  });
+
   userForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const name = userForm.elements.name.value.trim();
     run("user-msg", async () => {
       if (!name) throw new Error("Bitte einen Namen eintragen.");
-      state.users = [...state.users, await api.createUser({ name, right: userForm.elements.right.value })];
+      state.users = [...state.users, await api.createUser({ name, right: userForm.elements.right.value,
+        department: userForm.elements.department.value || null })];
       userForm.reset();
     }, "Testnutzer angelegt.");
   });
   $("user-rows").addEventListener("change", (e) => {
     const user = state.users.find((u) => u.id === e.target.closest("tr").dataset.id);
+    const change = { [e.target.name]: e.target.value || null };
     run("user-msg", async () => {
-      const saved = await api.updateUser(user.id, { name: user.name, right: e.target.value });
+      const saved = await api.updateUser(user.id, { name: user.name, right: user.right, department: user.department, ...change });
       state.users = state.users.map((u) => (u.id === saved.id ? saved : u));
-    }, "Recht geändert.");
+    }, "Gespeichert.");
   });
   $("user-rows").addEventListener("click", (e) => {
     const button = e.target.closest("[data-action]");

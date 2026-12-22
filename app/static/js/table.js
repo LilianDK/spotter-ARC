@@ -1,6 +1,6 @@
 // Tabelle mit Filter, Suche und Sortierung
 import { $, esc } from "./dom.js";
-import { PHASES, state, STATUS } from "./state.js";
+import { PHASES, state, STATUS, VOTES } from "./state.js";
 
 const FILTERS = {
   aktuell: ["Aktuell", ["entdeckt", "evaluierung"]],
@@ -9,8 +9,8 @@ const FILTERS = {
   entschieden: ["Entschieden", ["bid", "no_bid"]],
   alle: ["Alle", Object.keys(STATUS)],
 };
-const COLUMNS = [["title", "Ausschreibung"], ["status", "Status"], ["phase", "Phase"], ["deadline", "Abgabefrist"],
-  ["volume_eur", "Volumen"], ["owner", "Verantwortlich"], ["discovered", "Entdeckt"]];
+const COLUMNS = [["title", "Ausschreibung"], ["status", "Status"], ["phase", "Phase"], ["votes", "Rückmeldung"], ["deadline", "Abgabefrist"],
+  ["volume_eur", "Volumen"], ["owner", "Verantwortlich"]];
 const SOON_DAYS = 7;
 const EMPTY = '<span class="null">–</span>';
 
@@ -38,7 +38,8 @@ function deadlineCell(t) {
 function sorted(list) {
   const { key, dir } = state.sort;
   const rank = { status: Object.keys(STATUS), phase: Object.keys(PHASES) }[key];
-  const value = (t) => rank ? rank.indexOf(t[key]) : key in t ? t[key] : t.custom[key];
+  const openVotes = (t) => state.departments.filter((d) => !t.votes[d.id]).length;
+  const value = (t) => key === "votes" ? openVotes(t) : rank ? rank.indexOf(t[key]) : key in t ? t[key] : t.custom[key];
   const missing = (v) => v === undefined || v === null || v === "";
   return [...list].sort((a, b) => {
     const x = value(a), y = value(b);
@@ -69,16 +70,24 @@ function phaseCell(phase) {
   return `<td class="nowrap">${PHASES[phase]}<span class="phase" aria-hidden="true">${bars}</span></td>`;
 }
 
+// Eine Zeile je Abteilung, damit alle sehen, wer anbieten will
+function votesCell(votes) {
+  return `<td>${state.departments.map((d) => {
+    const vote = votes[d.id] ?? "offen";
+    return `<span class="vote ${vote}"><b>${VOTES[vote]}</b> <span class="vote-name" title="${esc(d.name)}">${esc(d.name)}</span></span>`;
+  }).join("")}</td>`;
+}
+
 function row(t) {
   return `<tr data-id="${esc(t.id)}" class="${t.id === state.selectedId ? "selected" : ""}">
     <td class="title"><button type="button">${esc(t.title)}</button>${t.example ? ' <span class="tag">Beispiel</span>' : ""}
       <span class="sub">${esc(t.client)}</span></td>
-    <td><span class="state ${t.status}">${STATUS[t.status]}</span></td>
+    <td><span class="state ${t.status}">${STATUS[t.status]}</span><span class="sub nowrap">entdeckt ${showDate(t.discovered)}</span></td>
     ${phaseCell(t.phase)}
+    ${votesCell(t.votes)}
     ${deadlineCell(t)}
     <td class="nowrap num">${t.volume_eur === null ? EMPTY : euro.format(t.volume_eur)}</td>
-    <td>${esc(t.owner) || EMPTY}</td>
-    <td class="nowrap">${showDate(t.discovered)}</td>${tableFields().map((f) => customCell(f, t.custom[f.id])).join("")}</tr>`;
+    <td>${esc(t.owner) || EMPTY}</td>${tableFields().map((f) => customCell(f, t.custom[f.id])).join("")}</tr>`;
 }
 
 export function renderTable() {

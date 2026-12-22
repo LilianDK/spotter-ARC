@@ -47,7 +47,7 @@
   --panel-padding-x: 22px;
   --control-padding-y: 7px;           /* Innenabstand von Eingabefeldern und Buttons */
   --control-padding-x: 10px;
-  --table-cell-padding: 10px 12px;
+  --table-cell-padding: 10px;
 
   /* ---------- 3. Ecken, Rahmen, Schatten ---------- */
   --radius-sm: 2px;           /* Buttons, Eingabefelder, Tabelle */

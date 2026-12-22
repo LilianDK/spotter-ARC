@@ -3,7 +3,7 @@ import { $, errorHtml } from "./dom.js";
 import { api } from "./api.js";
 import { state } from "./state.js";
 import { initTable, renderTable } from "./table.js";
-import { initAdmin, renderAdmin } from "./admin.js";
+import { initAdmin, renderAdmin, renderDepartments } from "./admin.js";
 import { closeDetail, initDetail, openTender } from "./detail.js";
 
 function showError(err) {
@@ -35,9 +35,10 @@ $("remove-examples").addEventListener("click", async () => {
 });
 
 try {
-  const [health, tenders, fields, users] = await Promise.all([api.health(), api.list(), api.listFields(), api.listUsers()]);
+  const [health, tenders, departments, fields, users] = await Promise.all([api.health(), api.list(), api.listDepartments(), api.listFields(), api.listUsers()]);
   $("version").textContent = `v${health.version}${health.build ? ` · ${health.build}` : ""}`;
-  Object.assign(state, { tenders, fields, users });
+  Object.assign(state, { tenders, departments, fields, users });
+  renderDepartments();
   renderAdmin();
   renderTable();
 } catch (err) { showError(err); }

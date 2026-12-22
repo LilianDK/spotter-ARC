@@ -47,8 +47,12 @@ class TenderIn(BaseModel):
         return value
 
 
+Vote = Literal["anbieten", "ablehnen"]
+
+
 class Tender(TenderIn):
     id: str
+    votes: dict[str, Vote] = Field(default_factory=dict)   # Abteilungs-ID -> Rückmeldung, fehlt = offen
     example: bool = False   # erfundener Beispieleintrag
 
 
@@ -80,14 +84,30 @@ class CustomField(CustomFieldIn):
     id: str
 
 
+class VoteIn(BaseModel):
+    vote: Vote | None   # null = wieder offen
+
+
+class DepartmentIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=60)
+
+
+class Department(DepartmentIn):
+    id: str
+
+
 class UserIn(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str = Field(min_length=1, max_length=60)
     right: Literal["sehen", "anlegen"] = "sehen"   # eigene Felder nur sehen oder auch neue anlegen
+    department: str | None = None              # gibt Rückmeldungen für diese Abteilung
 
 
 class User(BaseModel):
     id: str
     name: str
     right: Literal["sehen", "anlegen", "admin"]
+    department: str | None = None

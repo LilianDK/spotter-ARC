@@ -13,7 +13,8 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 import storage
-from models import CustomField, CustomFieldIn, FieldChange, Tender, TenderIn, User, UserIn
+from models import (CustomField, CustomFieldIn, Department, DepartmentIn, FieldChange, Tender, TenderIn, User, UserIn,
+                    VoteIn)
 
 BASE = Path(__file__).parent
 VERSION = (BASE / "VERSION").read_text(encoding="utf-8").strip()
@@ -84,6 +85,31 @@ def may_create_fields(user: User = Depends(current_user)) -> None:
 @app.exception_handler(ValueError)
 async def invalid_value(request: Request, exc: ValueError):
     return JSONResponse({"detail": str(exc)}, status_code=400)
+
+
+# ---------- Abteilungen ----------
+@app.get("/api/departments")
+def get_departments() -> list[Department]:
+    return storage.list_departments()
+
+
+@app.put("/api/departments/{department_id}", dependencies=[Depends(admin_only)])
+def put_department(department_id: str, body: DepartmentIn) -> Department:
+    department = storage.rename_department(department_id, body)
+    if department is None:
+        raise HTTPException(404, "Diese Abteilung gibt es nicht.")
+    return department
+
+
+@app.put("/api/tenders/{tender_id}/votes/{department_id}")
+def put_vote(tender_id: str, department_id: str, body: VoteIn, user: User = Depends(current_user)) -> Tender:
+    """Rückmeldung einer Abteilung: anbieten, ablehnen oder null für wieder offen."""
+    if user.right != "admin" and user.department != department_id:
+        raise HTTPException(403, "Dieser Nutzer darf nur für die eigene Abteilung antworten.")
+    tender = storage.set_vote(tender_id, department_id, body.vote)
+    if tender is None:
+        raise HTTPException(404, "Diese Ausschreibung oder Abteilung gibt es nicht mehr.")
+    return tender
 
 
 # ---------- Eigene Felder ----------

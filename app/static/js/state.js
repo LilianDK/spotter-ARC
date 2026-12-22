@@ -2,10 +2,12 @@
 export const STATUS = { entdeckt: "Entdeckt", evaluierung: "In Evaluierung", bid: "Bid", no_bid: "No-Bid" };
 
 export const PHASES = { forming: "Forming", storming: "Storming", norming: "Norming", performing: "Performing" };
+export const VOTES = { offen: "Offen", anbieten: "Anbieten", ablehnen: "Ablehnen" };
 export const FIELD_TYPES = { text: "Text", number: "Zahl", date: "Datum", boolean: "Ja/Nein", select: "Auswahl" };
 export const RIGHTS = { sehen: "Felder sehen", anlegen: "Felder sehen und anlegen" };
 
 export const state = {
+  departments: [],                     // zwei Abteilungen, Namen vergibt der Admin
   fields: [],                          // vom Admin definierte Felder
   users: [],
   userId: "admin",                     // gewählter Testnutzer, noch keine Anmeldung

@@ -35,7 +35,7 @@
 <main id="view-tenders" class="layout">
 <div class="page-head">
   <h1>Ausschreibungen</h1>
-  <p class="lead">Welche Ausschreibungen gerade entdeckt und für ein Angebot (Bid) evaluiert werden.</p>
+  <p class="lead">Welche Ausschreibungen gerade entdeckt und für ein Angebot (Bid) evaluiert werden, und welche Abteilung anbieten will.</p>
 </div>
 
 <section class="work">
@@ -69,6 +69,7 @@
     Wähle in der Tabelle eine Ausschreibung, um sie anzusehen oder zu bearbeiten.
   </div>
   <form id="detail" class="detail" hidden novalidate>
+    <div id="votes" class="votes wide"></div>
     <label class="wide">Titel <input name="title" class="input" maxlength="300"></label>
     <label class="wide">Auftraggeber <input name="client" class="input" maxlength="200"></label>
     <label>Status <select name="status" class="input"></select></label>
@@ -96,10 +97,19 @@
 <main id="view-admin" class="layout single" hidden>
 <div class="page-head">
   <h1>Admin</h1>
-  <p class="lead">Eigene Felder für die Ausschreibungen anlegen und festlegen, welche Testnutzer Felder sehen oder anlegen dürfen.</p>
+  <p class="lead">Abteilungen benennen, eigene Felder anlegen und Testnutzer verwalten.</p>
 </div>
 <section class="work">
   <div class="notice">Es gibt noch keine Anmeldung. Über „Ansicht als“ lassen sich die Rechte nur ausprobieren, sie schützen keine Daten.</div>
+  <div id="departments-panel" class="panel">
+    <h2>Abteilungen</h2>
+    <p class="hint">Diese Namen sehen alle Nutzer in der Tabelle und in den Details.</p>
+    <form id="department-form" class="inline-form" novalidate>
+      <div id="department-inputs" class="inline-fields"></div>
+      <button class="primary" type="submit">Namen speichern</button>
+    </form>
+    <div id="department-msg" class="msg" role="status"></div>
+  </div>
   <div class="panel">
     <h2>Felder</h2>
     <div class="table-wrap"><table>
@@ -121,12 +131,13 @@
   <div id="users-panel" class="panel">
     <h2>Testnutzer</h2>
     <div class="table-wrap"><table>
-      <thead><tr><th scope="col">Name</th><th scope="col">Recht</th><th scope="col"><span class="sr-only">Aktionen</span></th></tr></thead>
+      <thead><tr><th scope="col">Name</th><th scope="col">Recht</th><th scope="col">Abteilung</th><th scope="col"><span class="sr-only">Aktionen</span></th></tr></thead>
       <tbody id="user-rows"></tbody>
     </table></div>
     <form id="user-form" class="inline-form" novalidate>
       <label>Name <input name="name" class="input" maxlength="60"></label>
       <label>Recht <select name="right" class="input"></select></label>
+      <label>Abteilung <select name="department" class="input"></select></label>
       <button class="primary" type="submit">Testnutzer anlegen</button>
     </form>
     <div id="user-msg" class="msg" role="status"></div>
