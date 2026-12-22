@@ -17,7 +17,7 @@ spec:
         - values-prod.yaml
   destination:
     server: https://kubernetes.default.svc
-    namespace: spotter-arc
+    namespace: spotter-arc   # ggf. anpassen: derselbe Namespace wie die HTTPRoute der Plattform
   syncPolicy:
     automated:
       prune: true

@@ -40,10 +40,12 @@ Werte für das Formular in Argo CD:
 | Revision | `main` |
 | Path | `charts/spotter-arc` |
 | Cluster URL | `https://kubernetes.default.svc` |
-| Namespace | `spotter-arc` (mit *Auto-Create Namespace*) |
+| Namespace | derselbe, in dem HTTPRoute und ListenerSet der Plattform liegen |
 | Helm → Values Files | `values-prod.yaml` |
 
 Von außen erreichbar wird die App über eine HTTPRoute der Plattform auf den Service `spotter-arc` (Port 80).
+Nennt die Route bei `backendRefs` keinen Namespace, muss der Service im selben Namespace liegen wie die Route.
+Unter einem Unterpfad (z. B. `/spotter`) läuft die App, wenn die Route das Präfix entfernt (`URLRewrite` auf `/`).
 Die Daten liegen auf einem PVC, deshalb läuft genau ein Pod. Das PVC bleibt erhalten, wenn die App gelöscht wird.
 
 ## Stand
