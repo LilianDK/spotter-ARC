@@ -20,8 +20,8 @@ pytest
 ## Docker Hub
 
 Der Workflow `.github/workflows/docker-hub.yml` testet und baut bei jedem Push auf `main` und lädt das Image als
-`<benutzer>/spotter-arc` hoch (Tags `latest` und `sha-…`, bei Git-Tags wie `v1.0.0` auch `1.0.0`). Dafür einmalig die Secrets
-`DOCKERHUB_USERNAME` und `DOCKERHUB_TOKEN` unter *Settings > Secrets and variables > Actions* anlegen.
+`<benutzer>/spotter-arc` hoch (Tags `latest` und `sha-…`, bei Git-Tags wie `v1.0.0` auch `1.0.0`). Dafür einmalig das Secret
+`DOCKERHUB_TOKEN` unter *Settings > Secrets and variables > Actions* anlegen. Der Benutzername steht im Workflow (`DOCKERHUB_USER`).
 
 Fertiges Image starten:
 
