@@ -1,165 +1,44 @@
 """spotter-ARC · Übersicht der Ausschreibungen, die entdeckt und für ein Angebot evaluiert werden.
 
 Aufbau:
-  models.py    Datenmodelle
-  storage.py   Speichern im Datenordner, Beispieldaten, Prüfung eigener Felder
-  static/      Oberfläche (Aussehen: static/css/theme.css)
+  models.py       Datenmodelle der API
+  store.py        Speichern als JSON-Dateien im Datenordner
+  examples.py     Startwerte und erfundene Beispiele
+  tenders.py      Ausschreibungen und Rückmeldungen der Abteilungen
+  departments.py  Abteilungen
+  fields.py       eigene Felder
+  users.py        Testnutzer und Rechte
+  static/         Oberfläche (Aussehen: static/css/theme.css)
 """
 import os
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-import storage
-from models import (CustomField, CustomFieldIn, Department, DepartmentIn, FieldChange, Tender, TenderIn, User, UserIn,
-                    VoteIn)
+import departments
+import fields
+import tenders
+import users
 
 BASE = Path(__file__).parent
 VERSION = (BASE / "VERSION").read_text(encoding="utf-8").strip()
-BUILD = os.getenv("APP_BUILD", "").strip()
+BUILD = os.getenv("APP_BUILD", "").strip()   # im Cluster der Image-Tag (sha-…)
+
 app = FastAPI(title="spotter-ARC", version=VERSION)
-NOT_FOUND = "Diese Ausschreibung gibt es nicht mehr."
+for area in (tenders, departments, fields, users):
+    app.include_router(area.router)
 
 
 @app.get("/healthz")
 def healthz():
+    """Lebenszeichen für Kubernetes."""
     return {"status": "ok"}
 
 
 @app.get("/api/health")
 def health():
     return {"app": "ok", "version": VERSION, "build": BUILD}
-
-
-@app.get("/api/tenders")
-def get_tenders() -> list[Tender]:
-    return storage.list_tenders()
-
-
-@app.post("/api/tenders", status_code=201)
-def post_tender(body: TenderIn) -> Tender:
-    return storage.create(body)
-
-
-@app.put("/api/tenders/{tender_id}")
-def put_tender(tender_id: str, body: TenderIn) -> Tender:
-    tender = storage.update(tender_id, body)
-    if tender is None:
-        raise HTTPException(404, NOT_FOUND)
-    return tender
-
-
-@app.delete("/api/tenders/{tender_id}", status_code=204)
-def delete_tender(tender_id: str) -> None:
-    if not storage.delete(tender_id):
-        raise HTTPException(404, NOT_FOUND)
-
-
-@app.delete("/api/examples", status_code=204)
-def delete_examples() -> None:
-    storage.delete_examples()
-
-
-# ---------- Rechte ----------
-# ACHTUNG: Das ist noch keine Anmeldung. Der Browser nennt den gewählten Testnutzer selbst, damit sich die Rechte
-# ausprobieren lassen. Vor dem echten Betrieb muss current_user durch eine richtige Anmeldung ersetzt werden.
-def current_user(x_test_user: str = Header("admin")) -> User:
-    for user in storage.list_users():
-        if user.id == x_test_user:
-            return user
-    raise HTTPException(403, "Diesen Testnutzer gibt es nicht mehr.")
-
-
-def admin_only(user: User = Depends(current_user)) -> None:
-    if user.right != "admin":
-        raise HTTPException(403, "Das darf nur der Admin.")
-
-
-def may_create_fields(user: User = Depends(current_user)) -> None:
-    if user.right not in ("admin", "anlegen"):
-        raise HTTPException(403, "Dieser Nutzer darf Felder nur sehen.")
-
-
-@app.exception_handler(ValueError)
-async def invalid_value(request: Request, exc: ValueError):
-    return JSONResponse({"detail": str(exc)}, status_code=400)
-
-
-# ---------- Abteilungen ----------
-@app.get("/api/departments")
-def get_departments() -> list[Department]:
-    return storage.list_departments()
-
-
-@app.put("/api/departments/{department_id}", dependencies=[Depends(admin_only)])
-def put_department(department_id: str, body: DepartmentIn) -> Department:
-    department = storage.rename_department(department_id, body)
-    if department is None:
-        raise HTTPException(404, "Diese Abteilung gibt es nicht.")
-    return department
-
-
-@app.put("/api/tenders/{tender_id}/votes/{department_id}")
-def put_vote(tender_id: str, department_id: str, body: VoteIn, user: User = Depends(current_user)) -> Tender:
-    """Rückmeldung einer Abteilung: anbieten, ablehnen oder null für wieder offen."""
-    if user.right != "admin" and user.department != department_id:
-        raise HTTPException(403, "Dieser Nutzer darf nur für die eigene Abteilung antworten.")
-    tender = storage.set_vote(tender_id, department_id, body.vote)
-    if tender is None:
-        raise HTTPException(404, "Diese Ausschreibung oder Abteilung gibt es nicht mehr.")
-    return tender
-
-
-# ---------- Eigene Felder ----------
-@app.get("/api/fields")
-def get_fields() -> list[CustomField]:
-    return storage.list_fields()
-
-
-@app.post("/api/fields", status_code=201, dependencies=[Depends(may_create_fields)])
-def post_field(body: CustomFieldIn) -> CustomField:
-    return storage.create_field(body)
-
-
-@app.put("/api/fields/{field_id}", dependencies=[Depends(admin_only)])
-def put_field(field_id: str, body: FieldChange) -> CustomField:
-    field = storage.update_field(field_id, body)
-    if field is None:
-        raise HTTPException(404, "Dieses Feld gibt es nicht mehr.")
-    return field
-
-
-@app.delete("/api/fields/{field_id}", status_code=204, dependencies=[Depends(admin_only)])
-def delete_field(field_id: str) -> None:
-    if not storage.delete_field(field_id):
-        raise HTTPException(404, "Dieses Feld gibt es nicht mehr.")
-
-
-# ---------- Testnutzer ----------
-@app.get("/api/users")
-def get_users() -> list[User]:
-    return storage.list_users()
-
-
-@app.post("/api/users", status_code=201, dependencies=[Depends(admin_only)])
-def post_user(body: UserIn) -> User:
-    return storage.create_user(body)
-
-
-@app.put("/api/users/{user_id}", dependencies=[Depends(admin_only)])
-def put_user(user_id: str, body: UserIn) -> User:
-    user = storage.update_user(user_id, body)
-    if user is None:
-        raise HTTPException(404, "Diesen Testnutzer gibt es nicht mehr.")
-    return user
-
-
-@app.delete("/api/users/{user_id}", status_code=204, dependencies=[Depends(admin_only)])
-def delete_user(user_id: str) -> None:
-    if not storage.delete_user(user_id):
-        raise HTTPException(404, "Diesen Testnutzer gibt es nicht mehr.")
 
 
 @app.middleware("http")

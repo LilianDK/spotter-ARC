@@ -24,3 +24,10 @@ export const state = {
   search: "",
   sort: { key: "deadline", dir: 1 },
 };
+
+export const currentUser = () => state.users.find((u) => u.id === state.userId);
+
+// Listen immer ersetzen statt verändern: Eintrag mit gleicher id austauschen, sonst anhängen
+export const withItem = (list, item) =>
+  list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item];
+export const withoutId = (list, id) => list.filter((x) => x.id !== id);

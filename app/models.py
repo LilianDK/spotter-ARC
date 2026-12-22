@@ -36,7 +36,6 @@ class TenderIn(BaseModel):
     volume_eur: float | None = Field(None, ge=0, allow_inf_nan=False)
     owner: str = Field("", max_length=200)
     notes: str = Field("", max_length=10000)
-
     custom: dict[str, str | float | bool | None] = Field(default_factory=dict)   # Feld-ID -> Wert
 
     @field_validator("url")

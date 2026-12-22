@@ -3,6 +3,7 @@
 #   DOCKERHUB_TOKEN     Docker-Hub-Zugriffstoken (Account Settings > Personal access tokens, Recht "Read & Write")
 # Läuft bei jedem Push auf main (Tags "latest" und "sha-xxxxxxx") und bei Versions-Tags wie v1.1.0 (Tag "1.1.0").
 # Danach schreibt er Image-Namen und Tag in charts/spotter-arc -> Argo CD synct (GitOps).
+# Zu jedem Image entsteht eine SBOM (Stückliste aller Pakete): am Image auf Docker Hub und als Datei in sbom/.
 # Bei Pull Requests wird nur getestet und gebaut.
 name: Docker Hub
 
@@ -10,7 +11,7 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-    paths-ignore: ["charts/**", "argocd/**", "**.md"]
+    paths-ignore: ["charts/**", "argocd/**", "sbom/**", "**.md"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -19,7 +20,7 @@ env:
   DOCKERHUB_USER: schiggyldk   # derselbe Benutzer wie bei quackflow-F14
 
 permissions:
-  contents: write    # um den Image-Tag in den Chart zurückzuschreiben
+  contents: write    # um Image-Tag und SBOM zurückzuschreiben
 
 jobs:
   test:
@@ -71,6 +72,7 @@ jobs:
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          sbom: true
 
   # GitOps: neuen Tag in den Chart schreiben -> Argo CD synct automatisch
   deploy:
@@ -79,6 +81,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: SBOM des Images als Datei ablegen
+        run: |
+          mkdir -p sbom
+          docker buildx imagetools inspect "$DOCKERHUB_USER/spotter-arc:sha-${GITHUB_SHA::7}" \
+            --format '{{ json (index .SBOM "linux/amd64").SPDX }}' | jq . > sbom/spotter-arc.spdx.json
+          jq -e '.packages | length > 0' sbom/spotter-arc.spdx.json
       - name: Image-Tag in values.yaml und values-prod.yaml aktualisieren
         env:
           CHART: charts/spotter-arc
@@ -90,7 +99,7 @@ jobs:
           done
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$CHART"
+          git add "$CHART" sbom
           git diff --cached --quiet || git commit -m "deploy: spotter-arc ${TAG}"
           git pull --rebase
           git push

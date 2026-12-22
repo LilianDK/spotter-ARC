@@ -1,5 +1,6 @@
 // Tabelle mit Filter, Suche und Sortierung
-import { $, esc } from "./dom.js";
+import { $, EMPTY, esc } from "./dom.js";
+import { daysUntil, remainingText, showDate, showEuro, showNumber } from "./format.js";
 import { PHASE_HELP, PHASES, state, STATUS, VOTES } from "./state.js";
 
 const FILTERS = {
@@ -12,37 +13,29 @@ const FILTERS = {
 const COLUMNS = [["title", "Ausschreibung"], ["status", "Status"], ["phase", "Phase"], ["votes", "Rückmeldung"], ["deadline", "Abgabefrist"],
   ["volume_eur", "Volumen"], ["owner", "Verantwortlich"]];
 const SOON_DAYS = 7;
-const EMPTY = '<span class="null">–</span>';
-
-const day = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
-export function todayIso() {
-  const n = new Date();
-  return [n.getFullYear(), String(n.getMonth() + 1).padStart(2, "0"), String(n.getDate()).padStart(2, "0")].join("-");
-}
-const showDate = (iso) => iso.split("-").reverse().join(".");
-const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-
-function remaining(days) {
-  if (days < 0) return "abgelaufen";
-  return days === 0 ? "heute" : days === 1 ? "morgen" : `in ${days} Tagen`;
-}
+const DEFAULT_SORT = { key: "deadline", dir: 1 };
 
 function deadlineCell(t) {
   if (!t.deadline) return `<td>${EMPTY}</td>`;
-  const days = day(t.deadline) - day(todayIso());
+  const days = daysUntil(t.deadline);
   const open = t.status !== "no_bid";
   const soon = open && days >= 0 && days <= SOON_DAYS;
-  return `<td class="nowrap${soon ? " soon" : ""}">${showDate(t.deadline)}${open ? `<span class="sub">${remaining(days)}</span>` : ""}</td>`;
+  return `<td class="nowrap${soon ? " soon" : ""}">${showDate(t.deadline)}${open ? `<span class="sub">${remainingText(days)}</span>` : ""}</td>`;
+}
+
+// Wonach eine Spalte sortiert: Status und Phase nach ihrer Reihenfolge, Rückmeldungen nach Zahl der offenen Antworten
+function sortValue(t, key) {
+  if (key === "status") return Object.keys(STATUS).indexOf(t.status);
+  if (key === "phase") return Object.keys(PHASES).indexOf(t.phase);
+  if (key === "votes") return state.departments.filter((d) => !t.votes[d.id]).length;
+  return key in t ? t[key] : t.custom[key];
 }
 
 function sorted(list) {
   const { key, dir } = state.sort;
-  const rank = { status: Object.keys(STATUS), phase: Object.keys(PHASES) }[key];
-  const openVotes = (t) => state.departments.filter((d) => !t.votes[d.id]).length;
-  const value = (t) => key === "votes" ? openVotes(t) : rank ? rank.indexOf(t[key]) : key in t ? t[key] : t.custom[key];
   const missing = (v) => v === undefined || v === null || v === "";
   return [...list].sort((a, b) => {
-    const x = value(a), y = value(b);
+    const x = sortValue(a, key), y = sortValue(b, key);
     if (missing(x) || missing(y)) return missing(x) - missing(y);   // leere Werte immer unten
     return dir * (typeof x === "string" ? x.localeCompare(y, "de") : x - y);
   });
@@ -58,7 +51,7 @@ const tableFields = () => state.fields.filter((f) => f.in_table);
 function customCell(f, value) {
   if (value === undefined || value === null) return `<td>${EMPTY}</td>`;
   if (f.type === "boolean") return `<td>${value ? "Ja" : "Nein"}</td>`;
-  if (f.type === "number") return `<td class="nowrap num">${value.toLocaleString("de-DE")}</td>`;
+  if (f.type === "number") return `<td class="nowrap num">${showNumber(value)}</td>`;
   if (f.type === "date") return `<td class="nowrap">${showDate(value)}</td>`;
   return `<td>${esc(value)}</td>`;
 }
@@ -87,23 +80,31 @@ function row(t) {
     ${phaseCell(t.phase)}
     ${votesCell(t.votes)}
     ${deadlineCell(t)}
-    <td class="nowrap num">${t.volume_eur === null ? EMPTY : euro.format(t.volume_eur)}</td>
+    <td class="nowrap num">${t.volume_eur === null ? EMPTY : showEuro(t.volume_eur)}</td>
     <td>${esc(t.owner) || EMPTY}</td>${tableFields().map((f) => customCell(f, t.custom[f.id])).join("")}</tr>`;
+}
+
+function renderFilters(found) {
+  const count = (statuses) => found.filter((t) => statuses.includes(t.status)).length;
+  $("filters").innerHTML = Object.entries(FILTERS).map(([key, [label, statuses]]) =>
+    `<button type="button" data-filter="${key}" aria-pressed="${key === state.filter}">${label} ${count(statuses)}</button>`).join("");
+}
+
+function renderHead() {
+  const columns = [...COLUMNS, ...tableFields().map((f) => [f.id, f.name])];
+  if (!columns.some(([key]) => key === state.sort.key)) state.sort = DEFAULT_SORT;   // Feld wurde entfernt
+  const up = state.sort.dir === 1;
+  $("head").innerHTML = columns.map(([key, label]) => {
+    const active = state.sort.key === key;
+    return `<th scope="col"${active ? ` aria-sort="${up ? "ascending" : "descending"}"` : ""}>`
+      + `<button type="button" data-sort="${key}">${esc(label)}${active ? (up ? " ↑" : " ↓") : ""}</button></th>`;
+  }).join("");
 }
 
 export function renderTable() {
   const found = state.tenders.filter(matches);
-  const count = (statuses) => found.filter((t) => statuses.includes(t.status)).length;
-  $("filters").innerHTML = Object.entries(FILTERS).map(([key, [label, statuses]]) =>
-    `<button type="button" data-filter="${key}" aria-pressed="${key === state.filter}">${label} ${count(statuses)}</button>`).join("");
-  const columns = [...COLUMNS, ...tableFields().map((f) => [f.id, f.name])];
-  if (!columns.some(([key]) => key === state.sort.key)) state.sort = { key: "deadline", dir: 1 };   // Feld wurde entfernt
-  $("head").innerHTML = columns.map(([key, label]) => {
-    const active = state.sort.key === key;
-    const up = state.sort.dir === 1;
-    return `<th scope="col"${active ? ` aria-sort="${up ? "ascending" : "descending"}"` : ""}>`
-      + `<button type="button" data-sort="${key}">${esc(label)}${active ? (up ? " ↑" : " ↓") : ""}</button></th>`;
-  }).join("");
+  renderFilters(found);
+  renderHead();
   const visible = sorted(found.filter((t) => FILTERS[state.filter][1].includes(t.status)));
   $("rows").innerHTML = visible.map(row).join("");
   $("empty").hidden = visible.length > 0;

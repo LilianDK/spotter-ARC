@@ -1,0 +1,4 @@
+# Direkte Abhängigkeiten. requirements.txt wird daraus erzeugt:
+#   uv pip compile app/requirements.in --python-version 3.12 --python-platform linux -o app/requirements.txt
+fastapi==0.168.4
+uvicorn==0.58.0

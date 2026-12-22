@@ -4,7 +4,7 @@
 /* ---------- Kopfzeile ---------- */
 .topbar {
   position: sticky; top: 0; z-index: 20;
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; align-items: center; gap: var(--space-4);
   height: var(--topbar-height);
   padding: 0 var(--page-padding-x);
   background: var(--topbar);
@@ -17,6 +17,12 @@
 .brand-name { font-size: var(--text-brand); font-weight: var(--weight-brand); letter-spacing: 0.12em; }
 .version { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--topbar-muted); }
 
+.nav { display: flex; gap: var(--space-4); margin-left: var(--space-4); }
+.nav a { color: var(--topbar-muted); text-decoration: none; font-size: var(--text-md); padding: var(--space-1) 0; border-bottom: 2px solid transparent; }
+.nav a:hover { color: var(--topbar-text); }
+.nav a[aria-current] { color: var(--topbar-text); border-bottom-color: var(--topbar-text); }
+.user-switch { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--topbar-muted); }
+
 /* ---------- Zwei Spalten: links Tabelle, rechts Details ---------- */
 .layout {
   display: grid;
@@ -25,6 +31,7 @@
   align-items: start;
   padding: var(--page-padding-y) var(--page-padding-x) var(--space-7);
 }
+.layout.single { grid-template-columns: minmax(0, 1fr); }
 .work { display: flex; flex-direction: column; gap: var(--panel-gap); min-width: 0; }
 
 /* Überschrift und Beschreibung direkt auf dem Hintergrund, über die volle Breite */
@@ -34,16 +41,27 @@
 
 /* ---------- Box: leuchtender Rahmen mit abgeschrägten Ecken ----------
    Linienfläche, darüber 1px kleiner die Füllung */
-.panel, .viewer { position: relative; isolation: isolate; filter: var(--panel-shadow); }
+.panel, .viewer { isolation: isolate; filter: var(--panel-shadow); }
 .panel::before, .panel::after, .viewer::before, .viewer::after { content: ""; position: absolute; z-index: -1; clip-path: var(--panel-shape); }
 .panel::before, .viewer::before { inset: 0; background: var(--line-strong); }
 .panel::after, .viewer::after { inset: var(--border-width); background: var(--panel); }
-.panel { padding: var(--panel-padding-y) var(--panel-padding-x); }
+.panel { position: relative; padding: var(--panel-padding-y) var(--panel-padding-x); }
+
+/* Details rechts: bleiben beim Scrollen stehen und scrollen bei Bedarf in sich */
+.viewer {
+  position: sticky; top: calc(var(--topbar-height) + var(--space-6));
+  max-height: calc(100vh - var(--topbar-height) - var(--space-6) * 2);
+  display: flex; flex-direction: column;
+}
 
 /* ---------- Kleinere Bildschirme ---------- */
 @media (max-width: 1100px) {
   .layout { grid-template-columns: 1fr; }
-  .viewer { position: static; height: auto; max-height: none; }
+  .viewer { position: relative; top: auto; max-height: none; }
+}
+@media (max-width: 760px) {
+  .topbar { flex-wrap: wrap; height: auto; padding-top: var(--space-2); padding-bottom: var(--space-2); gap: var(--space-2) var(--space-3); position: static; }
+  .nav { margin-left: 0; }
 }
 @media (max-width: 640px) {
   :root { --page-padding-x: var(--space-4); --page-padding-y: var(--space-5); --panel-padding-x: var(--space-4); }
