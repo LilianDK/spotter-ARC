@@ -1,0 +1,108 @@
+{{- if .Values.reranker.deploy }}
+# Reranker für den Chat mit den Unterlagen
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "spotter.fullname" . }}-reranker
+  labels:
+    {{- include "spotter.labels" (list . "reranker") | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "spotter.selectorLabels" (list . "reranker") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "spotter.selectorLabels" (list . "reranker") | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- include "spotter.podSecurity" . | nindent 8 }}
+      containers:
+        - name: reranker
+          image: {{ .Values.reranker.image | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            # llama.cpp nimmt Werte nur als eigenes Argument, nicht als --name=wert
+            - --hf-repo
+            - {{ .Values.reranker.hfRepo | quote }}
+            - --hf-file
+            - {{ .Values.reranker.hfFile | quote }}
+            - --alias
+            - {{ .Values.reranker.model | quote }}
+            - --reranking
+            # Frage und Chunk müssen zusammen in ein Paket passen
+            - --ctx-size
+            - "8192"
+            - --batch-size
+            - "8192"
+            - --ubatch-size
+            - "8192"
+            - --parallel
+            - "1"
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8080"
+          env:
+            - {name: LLAMA_CACHE, value: /models}
+          ports:
+            - name: http
+              containerPort: 8080
+          # Bis zu 30 Minuten zum Laden des Modells, danach gelten die Prüfungen darunter
+          startupProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+            failureThreshold: 180
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.resources.reranker | nindent 12 }}
+          securityContext:
+            {{- include "spotter.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: models
+              mountPath: /models
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: models
+          emptyDir: {}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+# Nur intern, wird von der App aufgerufen
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "spotter.fullname" . }}-reranker
+  labels:
+    {{- include "spotter.labels" (list . "reranker") | nindent 4 }}
+spec:
+  selector:
+    {{- include "spotter.selectorLabels" (list . "reranker") | nindent 4 }}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+{{- end }}

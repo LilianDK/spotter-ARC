@@ -11,7 +11,7 @@ function showView() {
   const admin = location.hash === "#admin";
   $("view-admin").hidden = !admin;
   $("view-tenders").hidden = admin;
-  document.querySelectorAll(".nav a").forEach((a) => {
+  document.querySelectorAll('.nav a[href^="#"]').forEach((a) => {
     if ((a.hash === "#admin") === admin) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
 }

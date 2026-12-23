@@ -1,0 +1,39 @@
+# Steering-Datei für den Chat mit den Unterlagen (RAG)
+#
+# Hier stehen die Stellschrauben. Welche Modelle auf welchem Server laufen, steht dagegen in den Helm-Values (llm, embedding)
+# bzw. in der .env.
+#
+# Ändern im Cluster: Datei auf main ändern. Argo CD startet die App mit den neuen Werten neu, ein neues Image ist nicht nötig.
+# Ändern mit Docker Compose: Datei ändern, dann "docker compose restart app".
+# Fehlt ein Wert oder ist er ungültig, gilt der Standard. Einen ungültigen Wert meldet die Statuszeile oben in der App.
+#
+# Token sind geschätzt, weil jedes Modell anders zählt. Umgerechnet wird mit zeichen_je_token.
+
+[token]
+zeichen_je_token = 3.5     # deutscher Text: etwa 3 bis 4 Zeichen je Token. Kleiner = vorsichtiger gerechnet
+
+[chunks]
+groesse = 400              # Länge eines Chunks in Token. Kleiner = genauere Treffer, größer = mehr Zusammenhang
+overlap = 60               # so viele Token vom Ende eines Chunks stehen auch am Anfang des nächsten, höchstens die halbe Größe
+
+[suche]
+# Hybride Suche: Embeddings finden ähnliche Bedeutung, BM25 findet gleiche Wörter, Ziffern wie "§ 7" und Eigennamen.
+gewicht_embeddings = 0.5   # 0 bis 1, der Rest gilt für BM25. 1 = nur Embeddings, 0 = nur BM25
+top_reranker = 20          # so viele Chunks der hybriden Suche sortiert der Reranker neu. Mehr = gründlicher, aber langsamer
+top_llm = 8                # so viele der besten Chunks gehen danach an das Sprachmodell
+anfang = 300               # so viele Token vom Anfang der Unterlagen gehen immer mit (Gegenstand, Auftraggeber). 0 = aus
+
+[anatomie]
+# Vor der Suche ordnet die KI die Frage den Teilen der RFx-Anatomie zu. Gesucht wird dann nur in den Chunks dieser Teile.
+# Ist die Zuordnung unsicher oder bleiben zu wenige Chunks übrig, wird überall gesucht, ebenso, wenn der Filter keine Antwort bringt.
+filter = true              # false = immer überall suchen
+mindestsicherheit = 0.6    # 0 bis 1: ab welcher Sicherheit ein erkannter Teil zählt. Die KI schätzt sich dabei selbst ein
+mindest_chunks = 3         # bleiben weniger Chunks übrig, wird überall gesucht
+# Jeder Chunk trägt für jeden Teil einen Anteil von 0 bis 1: So viel seines Textes hat die KI bei der Auswertung diesem Teil
+# zugeordnet. Das ist ein Textanteil und keine Wahrscheinlichkeit, dass die Zuordnung stimmt.
+mindestanteil = 0.2        # ab diesem Anteil gehört ein Chunk zu einem Teil
+
+[antwort]
+kontext = 3500             # höchstens so viele Token Unterlagen je Frage. Passt alles hinein, entfällt die Suche
+laenge = 0                 # höchstens so viele Token Antwort, bei denkenden Modellen samt Denk-Text. 0 = keine Grenze
+fruehere_fragen = 3        # so viele frühere Fragen und Antworten kennt die KI bei Rückfragen

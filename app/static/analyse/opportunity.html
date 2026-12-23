@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Opportunity File · spotter-ARC</title>
+  <link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+  <!-- Aussehen kommt aus der Übersicht (../css/theme.css), nur die Bausteine der Analyse stehen hier -->
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/opportunity.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><a class="brand-name" href="../">spotter-ARC</a></div>
+  <nav class="nav" aria-label="Ansichten">
+    <a href="../">Ausschreibungen</a>
+    <a href="./" aria-current="page">Analyse</a>
+    <a href="../#admin">Admin</a>
+  </nav>
+  <span class="spacer"></span>
+  <button id="menu-toggle" class="ghost" type="button" aria-expanded="false" aria-controls="menu">☰ Gespeicherte Auswertungen <span id="menu-count" class="badge">0</span></button>
+  <button id="print" class="ghost" type="button">Drucken</button>
+  <div id="menu" class="menu" hidden></div>
+</header>
+<div class="moon" aria-hidden="true"><div class="globe"></div></div>
+
+<main class="layout">
+  <div id="head" class="page-head"><p class="hint">Wird geladen …</p></div>
+  <div id="sections" class="work"></div>
+  <aside id="side" class="viewer" aria-label="Unterlagen" hidden>
+    <div class="tabs" role="tablist">
+      <button class="tab" type="button" role="tab" data-side="chat" aria-selected="true">Chat</button>
+      <button class="tab" type="button" role="tab" data-side="source" aria-selected="false">Textstelle</button>
+    </div>
+    <div id="pane-chat" class="pane chat" role="tabpanel"></div>
+    <div id="pane-source" class="pane" role="tabpanel" hidden><p class="hint">Ein Klick auf eine Quelle wie [3] zeigt hier die Textstelle aus den Unterlagen.</p></div>
+  </aside>
+</main>
+<script type="module" src="js/opportunity/index.js"></script>
+</body>
+</html>

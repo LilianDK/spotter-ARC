@@ -1,7 +1,13 @@
 # spotter-ARC
 
-Übersicht der Ausschreibungen, die gerade entdeckt und für ein Angebot (Bid) evaluiert werden.
-Die Technik folgt quackflow-F14, der Look app-portal (nur dunkel). **Erster Entwurf (0.6.0).**
+Übersicht der Ausschreibungen, die gerade entdeckt und für ein Angebot (Bid) evaluiert werden, mit Analyse der Unterlagen durch ein lokales LLM.
+Die Technik folgt quackflow-F14, der Look app-portal (nur dunkel). **Prototyp (0.7.0).**
+
+```
+Browser ──► app (FastAPI, :8766) ──► extractor (:8001)   Unterlagen → Text mit Fundstelle
+                     ├────────────► lokales LLM /v1/chat/completions und /v1/embeddings
+                     └────────────► reranker (llama.cpp, :8080, optional)   Treffer im Chat neu sortieren
+```
 
 ## Start
 
@@ -18,10 +24,26 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
+Für die Analyse zusätzlich in die `.env`: `LLM_BASE_URL` (mit `/v1` am Ende), `LLM_MODEL` und bei Bedarf `LLM_API_KEY`. Ohne Docker läuft
+der Extractor getrennt: `(cd extractor && uvicorn main:app --port 8001)`. `tools/mock_llm.py` ersetzt das LLM beim Ausprobieren.
+
+## Analyse der Unterlagen
+
+Der Bereich **Analyse** stammt aus [probe-ARC](https://github.com/LilianDK/probe-ARC), dort sind Ablauf und Grenzen ausführlich beschrieben. In spotter-ARC gilt:
+
+- Der Code liegt in `app/analysis/` und `app/static/analyse/`, alle Aufrufe unter `/api/analyse`. Ohne Anmeldung ist nichts erreichbar, auch kein Management-Bericht.
+- „Nur sehen“ liest Auswertungen und stellt Fragen im Chat. „Sehen und anlegen“ wertet Unterlagen aus. Prompts ändern und löschen darf nur der Admin.
+- Gespeichert wird unter `analyse/` im Datenordner: Prompts, Legal-Einwände, Berichte und Auswertungen samt ausgelesenem Text, im Klartext und sichtbar
+  für alle angemeldeten Nutzer. Die Originaldateien werden nicht gespeichert.
+- Eine laufende Auswertung bricht ab, wenn der Tab geschlossen oder neu geladen wird.
+- Der Chat braucht ein Embedding-Modell, bei Ollama einmal `ollama pull bge-m3`. Ohne es sucht er nur nach Stichwörtern.
+- Stellschrauben für den Chat stehen in [`steering.toml`](charts/spotter-arc/steering.toml), Adresse und Modell der KI in den Helm-Values unter `llm`.
+- Ergebnisse stammen von einem Sprachmodell. Es kann Klauseln übersehen und ersetzt keine Rechtsberatung.
+
 ## Docker Hub
 
-Der Workflow `.github/workflows/docker-hub.yml` testet und baut bei jedem Push auf `main` und lädt das Image als
-`<benutzer>/spotter-arc` hoch (Tags `latest` und `sha-…`, bei Git-Tags wie `v1.0.0` auch `1.0.0`). Dafür einmalig das Secret
+Der Workflow `.github/workflows/docker-hub.yml` testet und baut bei jedem Push auf `main` und lädt die Images
+`<benutzer>/spotter-arc` und `<benutzer>/spotter-arc-extractor` hoch (Tags `latest` und `sha-…`, bei Git-Tags wie `v1.0.0` auch `1.0.0`). Dafür einmalig das Secret
 `DOCKERHUB_TOKEN` unter *Settings > Secrets and variables > Actions* anlegen. Der Benutzername steht im Workflow (`DOCKERHUB_USER`).
 
 Fertiges Image starten:
@@ -39,7 +61,7 @@ GitHub. Ein Test schlägt fehl, wenn zur Version in `app/VERSION` der Abschnitt 
 
 Die SBOM (Software Bill of Materials) listet alle Pakete im Image mit Version und Lizenz, im Format SPDX. Sie entsteht bei jedem
 Build automatisch: für beide Architekturen am Image auf Docker Hub, dazu für `linux/amd64` als Datei
-[`sbom/spotter-arc.spdx.json`](sbom/spotter-arc.spdx.json). Vom Image lesen:
+[`sbom/spotter-arc.spdx.json`](sbom/spotter-arc.spdx.json), für den Extractor als `sbom/spotter-arc-extractor.spdx.json`. Vom Image lesen:
 
 ```bash
 docker buildx imagetools inspect <benutzer>/spotter-arc:latest --format '{{ json (index .SBOM "linux/amd64").SPDX }}'
@@ -68,6 +90,9 @@ niemanden hinein. Nach einer Änderung am Secret den Pod neu starten.
 kubectl create secret generic spotter-arc-auth -n <namespace> --from-literal=admin-password='<eigenes Passwort>'
 ```
 
+Braucht die KI einen Schlüssel oder soll Langfuse mitlaufen, kommt ein zweites Secret `spotter-arc-ai` mit `LLM_API_KEY`, `EMBED_API_KEY`,
+`RERANK_API_KEY`, `LANGFUSE_PUBLIC_KEY` und `LANGFUSE_SECRET_KEY` dazu, jeweils nur bei Bedarf.
+
 Von außen erreichbar wird die App über eine HTTPRoute der Plattform auf den Service `spotter-arc` (Port 80).
 Nennt die Route bei `backendRefs` keinen Namespace, muss der Service im selben Namespace liegen wie die Route.
 Unter einem Unterpfad (z. B. `/spotter`) läuft die App, wenn die Route das Präfix entfernt (`URLRewrite` auf `/`).
@@ -90,4 +115,4 @@ Die Daten liegen auf einem PVC, deshalb läuft genau ein Pod. Das PVC bleibt erh
   steht im Secret unter `intake-token` und erlaubt nur diesen einen Aufruf.
 - Einträge werden von Hand gepflegt und in `data/*.json` gespeichert.
 - Beim ersten Start erscheinen erfundene, als „Beispiel“ gekennzeichnete Einträge.
-- Noch nicht enthalten: Anbindung an eine Datenquelle, zentrale Anmeldung.
+- Noch nicht enthalten: Verknüpfung der Auswertung mit ihrer Ausschreibung, Risiko-Ampel, Anbindung an eine Datenquelle, zentrale Anmeldung.

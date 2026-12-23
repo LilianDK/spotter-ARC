@@ -19,6 +19,7 @@ spec:
       annotations:
         # Geänderte Werte -> neue Checksumme -> Pod startet neu
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/steering: {{ .Files.Get "steering.toml" | sha256sum }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -36,6 +37,11 @@ spec:
           envFrom:
             - configMapRef:
                 name: {{ include "spotter.fullname" . }}-config
+            {{- with .Values.aiSecret }}
+            - secretRef:
+                name: {{ . }}
+                optional: true
+            {{- end }}
           env:
             # Fehlt das Secret, startet die App trotzdem, lässt aber niemanden hinein
             - name: ADMIN_PASSWORD
@@ -49,7 +55,7 @@ spec:
             httpGet: { path: /healthz, port: http }
             periodSeconds: 20
           resources:
-            {{- toYaml .Values.resources | nindent 12 }}
+            {{- toYaml .Values.resources.app | nindent 12 }}
           securityContext:
             {{- include "spotter.containerSecurity" . | nindent 12 }}
           volumeMounts:
@@ -57,6 +63,9 @@ spec:
               mountPath: /data
             - name: tmp
               mountPath: /tmp
+            - name: steering
+              mountPath: /etc/spotter-arc
+              readOnly: true
       volumes:
         - name: data
           {{- if .Values.persistence.enabled }}
@@ -67,6 +76,9 @@ spec:
           {{- end }}
         - name: tmp
           emptyDir: {}
+        - name: steering
+          configMap:
+            name: {{ include "spotter.fullname" . }}-steering
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

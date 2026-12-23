@@ -1,0 +1,10 @@
+# Stellschrauben für den Chat, Inhalt aus charts/spotter-arc/steering.toml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "spotter.fullname" . }}-steering
+  labels:
+    {{- include "spotter.labels" (list . "app") | nindent 4 }}
+data:
+  steering.toml: |
+    {{- .Files.Get "steering.toml" | nindent 4 }}

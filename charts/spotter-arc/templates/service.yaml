@@ -12,3 +12,18 @@ spec:
     - name: http
       port: {{ .Values.service.port }}
       targetPort: http
+---
+# Extractor: nur intern, wird von der App aufgerufen
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "spotter.fullname" . }}-extractor
+  labels:
+    {{- include "spotter.labels" (list . "extractor") | nindent 4 }}
+spec:
+  selector:
+    {{- include "spotter.selectorLabels" (list . "extractor") | nindent 4 }}
+  ports:
+    - name: http
+      port: 8001
+      targetPort: http

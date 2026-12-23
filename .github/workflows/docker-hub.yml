@@ -1,4 +1,4 @@
-# Testet die App, baut das Image und lädt es auf Docker Hub hoch.
+# Testet die App, baut die beiden Images (App und Extractor) und lädt sie auf Docker Hub hoch.
 # Der Docker-Hub-Benutzername steht unten in env. Einmalig in GitHub unter Settings > Secrets and variables > Actions anlegen:
 #   DOCKERHUB_TOKEN     Docker-Hub-Zugriffstoken (Account Settings > Personal access tokens, Recht "Read & Write")
 # Läuft bei jedem Push auf main (Tags "latest" und "sha-xxxxxxx") und bei Versions-Tags wie v1.1.0 (Tag "1.1.0").
@@ -31,7 +31,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements-dev.txt
+      - run: pip install -r requirements-dev.txt -r extractor/requirements.txt
       - run: python -m pytest -q
       - name: Image bauen und Start prüfen
         run: |
@@ -42,6 +42,11 @@ jobs:
   build:
     needs: test
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - {folder: app, image: spotter-arc}
+          - {folder: extractor, image: spotter-arc-extractor}
     steps:
       - uses: actions/checkout@v4
 
@@ -59,7 +64,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.DOCKERHUB_USER }}/spotter-arc
+          images: ${{ env.DOCKERHUB_USER }}/${{ matrix.image }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
@@ -68,7 +73,7 @@ jobs:
       - name: Bauen und hochladen
         uses: docker/build-push-action@v6
         with:
-          context: ./app
+          context: ./${{ matrix.folder }}
           platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
@@ -83,12 +88,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
-      - name: SBOM des Images als Datei ablegen
+      - name: SBOM der Images als Datei ablegen
         run: |
           mkdir -p sbom
-          docker buildx imagetools inspect "$DOCKERHUB_USER/spotter-arc:sha-${GITHUB_SHA::7}" \
-            --format '{{ json (index .SBOM "linux/amd64").SPDX }}' | jq . > sbom/spotter-arc.spdx.json
-          jq -e '.packages | length > 0' sbom/spotter-arc.spdx.json
+          for image in spotter-arc spotter-arc-extractor; do
+            docker buildx imagetools inspect "$DOCKERHUB_USER/$image:sha-${GITHUB_SHA::7}" \
+              --format '{{ json (index .SBOM "linux/amd64").SPDX }}' | jq . > "sbom/$image.spdx.json"
+            jq -e '.packages | length > 0' "sbom/$image.spdx.json"
+          done
       - name: Image-Tag in values.yaml und values-prod.yaml aktualisieren
         env:
           CHART: charts/spotter-arc
@@ -96,7 +103,7 @@ jobs:
         run: |
           export TAG="sha-${GITHUB_SHA::7}"
           for f in "$CHART/values.yaml" "$CHART/values-prod.yaml"; do
-            yq -i '.image.tag = strenv(TAG) | .image.repository = strenv(REPO)' "$f"
+            yq -i '.image.tag = strenv(TAG) | .image.repository = strenv(REPO) | .image.extractorRepository = strenv(REPO) + "-extractor"' "$f"
           done
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -112,8 +119,8 @@ jobs:
           awk '/^## /{n++; next} n==1' CHANGELOG.md > /tmp/notes.md
           if gh release view "v$VERSION" >/dev/null 2>&1; then
             gh release edit "v$VERSION" --notes-file /tmp/notes.md
-            gh release upload "v$VERSION" sbom/spotter-arc.spdx.json --clobber
+            gh release upload "v$VERSION" sbom/*.spdx.json --clobber
           else
-            gh release create "v$VERSION" sbom/spotter-arc.spdx.json --target "$GITHUB_SHA" \
+            gh release create "v$VERSION" sbom/*.spdx.json --target "$GITHUB_SHA" \
               --title "spotter-ARC $VERSION" --notes-file /tmp/notes.md
           fi

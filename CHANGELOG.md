@@ -2,6 +2,21 @@
 
 Neueste Version oben. Der oberste Abschnitt gehört zur Version in `app/VERSION` und wird nach dem Build als GitHub-Release veröffentlicht.
 
+## 0.7.0 (2026-12-23)
+
+**Neu**
+- Die Analyse aus probe-ARC ist jetzt ein Bereich von spotter-ARC, mit derselben Anmeldung: Unterlagen hochladen, RFI oder RFP einstufen,
+  Vertragsrisiken, Bieterfragen, Management-Bericht, Opportunity File und Chat mit den Unterlagen.
+- Eine ausgewertete Ausschreibung kommt mit „OK“ direkt in die Übersicht.
+- Rechte gelten auch hier: „Nur sehen“ liest Auswertungen und stellt Fragen im Chat, „Sehen und anlegen“ wertet Unterlagen aus, Prompts
+  ändern und löschen darf nur der Admin.
+- Management-Berichte sind nur noch mit Anmeldung lesbar.
+
+**Gut zu wissen**
+- Daten aus probe-ARC sind noch nicht übernommen. probe-ARC läuft vorerst weiter.
+- Neu im Image: Pakete für Uploads, Word-Dateien, Aufrufe der KI und Langfuse. Das Auslesen der Dateien läuft in einem zweiten Image
+  mit eigener SBOM.
+
 ## 0.6.0 (2026-12-22)
 
 **Neu**
