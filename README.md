@@ -44,6 +44,18 @@ Der Bereich **Analyse** stammt aus [probe-ARC](https://github.com/LilianDK/probe
 - Stellschrauben für den Chat stehen in [`steering.toml`](charts/spotter-arc/steering.toml), Adresse und Modell der KI in den Helm-Values unter `llm`.
 - Ergebnisse stammen von einem Sprachmodell. Es kann Klauseln übersehen und ersetzt keine Rechtsberatung.
 
+### Daten aus probe-ARC übernehmen
+
+Einmalig, sobald Version 0.8.0 läuft. Übernommen werden Prompts, Legal-Einwände, Berichte und Auswertungen. Vorhandenes in spotter-ARC
+bleibt unverändert, probe-ARC wird nur gelesen. Danach lassen sich die Auswertungen auf ihrer Seite einer Ausschreibung zuordnen.
+
+```bash
+kubectl exec -n <namespace probe> deploy/probe-arc-app -- tar -c -C /data . \
+  | kubectl exec -i -n <namespace spotter> deploy/spotter-arc -- python -m analysis.takeover
+```
+
+Eine Risiko-Ampel bekommen übernommene Auswertungen erst, wenn ihre Unterlagen neu ausgewertet werden.
+
 ## Docker Hub
 
 Der Workflow `.github/workflows/docker-hub.yml` testet und baut bei jedem Push auf `main` und lädt die Images

@@ -15,6 +15,7 @@ Aufbau:
   archive.py           Unterlagen aus ZIP-Archiven holen
   export.py, word.py   Ausgabedokumente als Word-Dateien in Ordnern (ZIP)
   report_html.py       Management-Bericht als HTML (Aussehen: templates/)
+  takeover.py          Daten aus probe-ARC einmalig übernehmen
   origin.py            Schreibzugriffe fremder Webseiten ablehnen
   extractor_client.py  Aufrufe an den Extractor-Microservice
 """

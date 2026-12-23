@@ -13,13 +13,14 @@ Neueste Version oben. Der oberste Abschnitt gehört zur Version in `app/VERSION`
 - Auswertungen hängen jetzt an ihrer Ausschreibung. Unterlagen lassen sich direkt aus den Details hochladen, die Tabelle zeigt laufende
   Auswertungen, und die Details zeigen Zusammenfassung, kritische Ziffern und offene Bieterfragen.
 - Auf der Seite einer Auswertung stehen Ampel und Rückmeldungen der Abteilungen.
+- Daten aus probe-ARC lassen sich mit einem Befehl übernehmen (siehe README), vorhandene Daten bleiben dabei unverändert.
 
 **Geändert**
 - Der Management-Bericht zeigt immer den aktuellen Stand der Auswertung. Früher abgelegte Berichte bleiben unter ihrem Link lesbar.
 - „Verantwortlich“ steht nicht mehr in der Tabelle, sondern in den Details. Der Admin-Bereich hat Reiter.
 
 **Gut zu wissen**
-- Auswertungen aus 0.7.0 bekommen erst nach einem neuen Upload eine Ampel.
+- Auswertungen aus 0.7.0 und probe-ARC bekommen erst nach einem neuen Upload eine Ampel.
 - Die Themen und Grenzwerte sind Startwerte und noch nicht mit Legal abgestimmt.
 
 ## 0.7.0 (2026-12-23)
