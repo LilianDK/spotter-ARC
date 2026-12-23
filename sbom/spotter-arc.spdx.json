@@ -1,7 +1,7 @@
 {
   "SPDXID": "SPDXRef-DOCUMENT",
   "creationInfo": {
-    "created": "2026-12-22T17:10:53Z",
+    "created": "2026-12-23T22:26:20Z",
     "creators": [
       "Organization: Anchore, Inc",
       "Tool: syft-v1.57.2",
@@ -10,7 +10,7 @@
     "licenseListVersion": "3.29"
   },
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://anchore.com/syft/dir/sbom-edf3c5ee-dce7-41d8-9b9c-ada7cf81857e",
+  "documentNamespace": "https://anchore.com/syft/dir/sbom-99b85000-4181-4ff6-96db-622a01fe2f23",
   "files": [
     {
       "SPDXID": "SPDXRef-File-etc-adduser.conf-844cf69da2b4d07f",
@@ -26411,7 +26411,7 @@
           "checksumValue": "7b36072110a2525e9689d3acf2d2e88876cfe231a44512ceb584ca06267c0276"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/annotated_doc-0.0.7.dist-info/METADATA",
       "fileTypes": [
@@ -26430,7 +26430,7 @@
           "checksumValue": "e49738c0274afb3cefdec1910d86702ba13c0486c132e683602f832688688af2"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/annotated_doc-0.0.7.dist-info/RECORD",
       "fileTypes": [
@@ -26449,7 +26449,7 @@
           "checksumValue": "614985b278f601b8ef863f82783b991cc3ada4b89f592eb71c7c48c5f2ef2298"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/annotated_types-0.8.0.dist-info/METADATA",
       "fileTypes": [
@@ -26468,7 +26468,7 @@
           "checksumValue": "f983cba9ff0d0ee7701e74faf14022e3a455251dc706812c5f80960fee826b7c"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/annotated_types-0.8.0.dist-info/RECORD",
       "fileTypes": [
@@ -26487,7 +26487,7 @@
           "checksumValue": "b184ac9cd097e2bb7f90d42799346cc91c276095d000d95d7f7ddd407d0c887e"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/anyio-4.16.0.dist-info/METADATA",
       "fileTypes": [
@@ -26506,7 +26506,7 @@
           "checksumValue": "d6c613940db1d6ef141897e50dd4ee263136b8af8a3b6f5eb3d369ffb8e0659b"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/anyio-4.16.0.dist-info/RECORD",
       "fileTypes": [
@@ -26525,7 +26525,7 @@
           "checksumValue": "420952322597f3fe5da685401081dd118cefa8531d4985a60a3ead630d884e44"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/anyio-4.16.0.dist-info/top_level.txt",
       "fileTypes": [
@@ -26544,7 +26544,7 @@
           "checksumValue": "63d23e734a4c63191d956c85a399291729141377c9af847dcd2b4b450e0b81cc"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/click-8.5.1.dist-info/METADATA",
       "fileTypes": [
@@ -26563,7 +26563,7 @@
           "checksumValue": "60a698b6fffcfbeae93090aaf32390e808939105fa79eee7de6d872a5c5abab7"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/click-8.5.1.dist-info/RECORD",
       "fileTypes": [
@@ -26582,7 +26582,7 @@
           "checksumValue": "58f3810e529916660852030114b50fe8eaedd5bcfb5c60a2cc676d86dad408e5"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/fastapi-0.168.4.dist-info/METADATA",
       "fileTypes": [
@@ -26601,7 +26601,7 @@
           "checksumValue": "7d076c59f8f516ebd3feac155d4a55a3a8cd398f69e399caf074fdc70607d5a0"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/fastapi-0.168.4.dist-info/RECORD",
       "fileTypes": [
@@ -26620,7 +26620,7 @@
           "checksumValue": "28f326098ac09fcba79b8f180f96087c841fe2456215cb7b872a9c7d5cd19d64"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/h11-0.16.0.dist-info/METADATA",
       "fileTypes": [
@@ -26639,7 +26639,7 @@
           "checksumValue": "b28464054e85d391a1978112e72ce24d06194f188de7eba7e6652319aafffb02"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/h11-0.16.0.dist-info/RECORD",
       "fileTypes": [
@@ -26658,7 +26658,7 @@
           "checksumValue": "17b742e23977cde87c4c61c43da589acc6deba859b4b7efd1b0762f98bdd722b"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/h11-0.16.0.dist-info/top_level.txt",
       "fileTypes": [
@@ -26677,7 +26677,7 @@
           "checksumValue": "cd6f4b1f0b35d68da5da0e00fafbc5880c3624709bc4cf77759b34e3608e0416"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/idna-3.22.dist-info/METADATA",
       "fileTypes": [
@@ -26696,7 +26696,7 @@
           "checksumValue": "6003d775827fe9b016cd7f89eb4def7b4a897f0ef23d8d28136c9cc88760c256"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/idna-3.22.dist-info/RECORD",
       "fileTypes": [
@@ -26715,7 +26715,7 @@
           "checksumValue": "3f0b13edb5653151761efab706b1d49bb0886d7c9e227283265b8c71a76702a2"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/opentelemetry_api-1.46.2.dist-info/METADATA",
       "fileTypes": [
@@ -26734,7 +26734,7 @@
           "checksumValue": "614c228f452149ad0633deaa52d4fdc273c74b2615fc3c3f6dd084bed2acf779"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/opentelemetry_api-1.46.2.dist-info/RECORD",
       "fileTypes": [
@@ -26930,7 +26930,7 @@
           "checksumValue": "8f5e54d1880bfcdd9a002ae23f584484f73347b8e67b9c0697fd2a450dc2baae"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/pydantic-2.14.4.dist-info/METADATA",
       "fileTypes": [
@@ -26949,7 +26949,7 @@
           "checksumValue": "6b5badcdf04f7ce440a71b162f6438fa342474b411f50dce01d89815a34a8766"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/pydantic-2.14.4.dist-info/RECORD",
       "fileTypes": [
@@ -26968,7 +26968,7 @@
           "checksumValue": "e2974df53f117ed0aa9af6b0ca3de6ee75ec50e774cf8a7499c8f80eaca07b75"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/pydantic_core-2.50.5.dist-info/METADATA",
       "fileTypes": [
@@ -26987,7 +26987,7 @@
           "checksumValue": "3a783540c87bf4ac041dda57d1ab98a5b34de720b68b091e8b0c0a9886a3157c"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/pydantic_core-2.50.5.dist-info/RECORD",
       "fileTypes": [
@@ -27006,7 +27006,7 @@
           "checksumValue": "fc72427d1adcb59fb3842d972c461cde6bc48cf37d7d9463b7dc36496a6fefda"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/starlette-1.11.2.dist-info/METADATA",
       "fileTypes": [
@@ -27025,7 +27025,7 @@
           "checksumValue": "0d290ed9a4891e5e6701a7b0126e0ae99bbab902ec7e73e6761fba88d3de1d6c"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/starlette-1.11.2.dist-info/RECORD",
       "fileTypes": [
@@ -27044,7 +27044,7 @@
           "checksumValue": "b05084ca1d50879865178d9fff9fabeab61bdfb1f361bfbde95421ffc8f9be46"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/typing_extensions-4.16.0.dist-info/METADATA",
       "fileTypes": [
@@ -27063,7 +27063,7 @@
           "checksumValue": "9861cb1104df8ec0ce0e5de06999ed8540a156766893cf404a41e9adb275afff"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/typing_extensions-4.16.0.dist-info/RECORD",
       "fileTypes": [
@@ -27082,7 +27082,7 @@
           "checksumValue": "7306933907768b0098784e56dfd678242f52383ff3e35c10a4c150539393d6ec"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/typing_inspection-0.4.5.dist-info/METADATA",
       "fileTypes": [
@@ -27101,7 +27101,7 @@
           "checksumValue": "791870b1b506eac24f363520f5a44bb0a22157d6900dcdb8a73baf5d546b0ede"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/typing_inspection-0.4.5.dist-info/RECORD",
       "fileTypes": [
@@ -27120,7 +27120,7 @@
           "checksumValue": "df447d346914b0797271b2a379470e3840de6b2dc0d2a0336e4c92872162a63a"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/uvicorn-0.58.0.dist-info/METADATA",
       "fileTypes": [
@@ -27139,7 +27139,7 @@
           "checksumValue": "808cead5482f9dbe392d8d6bb1eb7c7859569fb3495c83308496c6ad637843cd"
         }
       ],
-      "comment": "layerID: sha256:f3168e3bd8da3d2b64b53eec026a07627c9c0a98799e8b47ebe7cf0ca935622a",
+      "comment": "layerID: sha256:ba7d8471d079acca1e1f8c1457ac21e5a1018929ee9fec841afaba580a82caf5",
       "copyrightText": "NOASSERTION",
       "fileName": "usr/local/lib/python3.12/site-packages/uvicorn-0.58.0.dist-info/RECORD",
       "fileTypes": [
