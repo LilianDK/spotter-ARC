@@ -24,16 +24,27 @@
     <span class="brand-name">spotter-ARC</span>
     <span id="version" class="version"></span>
   </div>
-  <nav class="nav" aria-label="Ansichten">
+  <nav id="nav" class="nav" aria-label="Ansichten" hidden>
     <a href="#ausschreibungen">Ausschreibungen</a>
     <a href="#admin">Admin</a>
   </nav>
   <span class="spacer"></span>
-  <label class="user-switch"><span>Ansicht als</span> <select id="user" class="input compact"></select></label>
+  <label id="user-switch" class="user-switch" hidden><span>Ansicht als</span> <select id="user" class="input compact"></select></label>
+  <div id="account" class="user-switch" hidden><span id="account-name"></span> <button id="logout" class="ghost" type="button">Abmelden</button></div>
 </header>
 <div class="moon" aria-hidden="true"><div class="globe"></div></div>
 
-<main id="view-tenders" class="layout">
+<main id="view-login" class="login" hidden>
+  <form id="login" class="panel login-box" novalidate>
+    <h1>Anmelden</h1>
+    <label>Name <input name="name" class="input" maxlength="60" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <label>Passwort <input name="password" class="input" type="password" maxlength="200" autocomplete="current-password"></label>
+    <div id="login-msg" class="msg" role="status"></div>
+    <button class="primary" type="submit">Anmelden</button>
+  </form>
+</main>
+
+<main id="view-tenders" class="layout" hidden>
 <div class="page-head">
   <h1>Ausschreibungen</h1>
   <p class="lead">Welche Ausschreibungen gerade entdeckt und für ein Angebot (Bid) evaluiert werden, und welche Abteilung anbieten will.</p>
@@ -106,7 +117,7 @@
   <p class="lead">Abteilungen benennen, eigene Felder anlegen und Testnutzer verwalten.</p>
 </div>
 <section class="work">
-  <div class="notice">Es gibt noch keine Anmeldung. Über „Ansicht als“ lassen sich die Rechte nur ausprobieren, sie schützen keine Daten.</div>
+  <div class="notice">„Nur sehen“ darf lesen und für die eigene Abteilung antworten. „Sehen und anlegen“ darf auch Ausschreibungen bearbeiten und Felder anlegen. Löschen darf nur der Admin.</div>
   <div id="departments-panel" class="panel">
     <h2>Abteilungen</h2>
     <p class="hint">Diese Namen sehen alle Nutzer in der Tabelle und in den Details.</p>
@@ -137,13 +148,14 @@
   <div id="users-panel" class="panel">
     <h2>Testnutzer</h2>
     <div class="table-wrap"><table>
-      <thead><tr><th scope="col">Name</th><th scope="col">Recht</th><th scope="col">Abteilung</th><th scope="col"><span class="sr-only">Aktionen</span></th></tr></thead>
+      <thead><tr><th scope="col">Name</th><th scope="col">Recht</th><th scope="col">Abteilung</th><th scope="col">Passwort</th><th scope="col"><span class="sr-only">Aktionen</span></th></tr></thead>
       <tbody id="user-rows"></tbody>
     </table></div>
     <form id="user-form" class="inline-form" novalidate>
       <label>Name <input name="name" class="input" maxlength="60"></label>
       <label>Recht <select name="right" class="input"></select></label>
       <label>Abteilung <select name="department" class="input"></select></label>
+      <label>Passwort <input name="password" class="input" type="password" minlength="10" maxlength="200" autocomplete="new-password" placeholder="mindestens 10 Zeichen"></label>
       <button class="primary" type="submit">Testnutzer anlegen</button>
     </form>
     <div id="user-msg" class="msg" role="status"></div>

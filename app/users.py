@@ -1,73 +1,47 @@
-"""Testnutzer und ihre Rechte."""
-from typing import Annotated
+"""Testnutzer verwalten."""
+from fastapi import APIRouter, HTTPException
 
-from fastapi import APIRouter, Depends, Header, HTTPException
-
-from models import User, UserIn
+from auth import ADMIN, ADMIN_ONLY, LoggedIn, end_sessions, hash_password
+from models import StoredUser, User, UserIn
 from store import DEPARTMENTS, LOCK, USERS, new_id, require_unique_name
 
 router = APIRouter(prefix="/api/users")
-ADMIN = User(id="admin", name="Admin", right="admin")
 
 
-# ---------- Rechte ----------
-# ACHTUNG: Das ist noch keine Anmeldung. Der Browser nennt den gewählten Testnutzer selbst, damit sich die Rechte
-# ausprobieren lassen. Vor dem echten Betrieb muss current_user durch eine richtige Anmeldung ersetzt werden.
-def current_user(x_test_user: Annotated[str, Header()] = ADMIN.id) -> User:
-    for user in list_users():
-        if user.id == x_test_user:
-            return user
-    raise HTTPException(403, USERS.missing)
-
-
-CurrentUser = Annotated[User, Depends(current_user)]
-
-
-def require_admin(user: CurrentUser) -> None:
-    if user.right != "admin":
-        raise HTTPException(403, "Das darf nur der Admin.")
-
-
-def require_field_creator(user: CurrentUser) -> None:
-    if user.right not in ("admin", "anlegen"):
-        raise HTTPException(403, "Dieser Nutzer darf Felder nur sehen.")
-
-
-ADMIN_ONLY = [Depends(require_admin)]
-FIELD_CREATORS = [Depends(require_field_creator)]
-
-
-# ---------- Verwaltung ----------
 @router.get("")
-def list_users() -> list[User]:
-    return [ADMIN, *USERS.load()]
+def list_users(user: LoggedIn) -> list[User]:
+    """Der Admin sieht alle Nutzer, alle anderen nur sich selbst."""
+    return [u.public() for u in ([ADMIN, *USERS.load()] if user.right == "admin" else [user])]
 
 
-def _check(data: UserIn, others: list[User]) -> None:
+def _checked(user_id: str, data: UserIn, others: list[StoredUser], old_hash: str | None = None) -> StoredUser:
     require_unique_name(data.name, [ADMIN, *others])
     if data.department is not None and data.department not in {d.id for d in DEPARTMENTS.load()}:
         raise HTTPException(400, DEPARTMENTS.missing)
+    password_hash = hash_password(data.password) if data.password else old_hash
+    return StoredUser(id=user_id, password_hash=password_hash, **data.model_dump(exclude={"password"}))
 
 
 @router.post("", status_code=201, dependencies=ADMIN_ONLY)
 def create_user(data: UserIn) -> User:
     with LOCK:
         users = USERS.load()
-        _check(data, users)
-        user = User(id=new_id(), **data.model_dump())
+        user = _checked(new_id(), data, users)
         USERS.save([*users, user])
-        return user
+        return user.public()
 
 
 @router.put("/{user_id}", dependencies=ADMIN_ONLY)
 def update_user(user_id: str, data: UserIn) -> User:
+    """Ohne `password` bleibt das bisherige Passwort. Ein neues meldet den Nutzer überall ab."""
     with LOCK:
         users = USERS.load()
         i = USERS.index(users, user_id)
-        _check(data, users[:i] + users[i + 1:])
-        users[i] = User(id=user_id, **data.model_dump())
+        users[i] = _checked(user_id, data, users[:i] + users[i + 1:], users[i].password_hash)
         USERS.save(users)
-        return users[i]
+    if data.password:
+        end_sessions(user_id)
+    return users[i].public()
 
 
 @router.delete("/{user_id}", status_code=204, dependencies=ADMIN_ONLY)
@@ -76,3 +50,4 @@ def delete_user(user_id: str) -> None:
         users = USERS.load()
         del users[USERS.index(users, user_id)]
         USERS.save(users)
+    end_sessions(user_id)

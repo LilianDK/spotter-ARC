@@ -1,9 +1,9 @@
 """Die zwei Abteilungen und ihre Klarnamen."""
 from fastapi import APIRouter
 
+from auth import ADMIN_ONLY
 from models import Department, DepartmentIn
 from store import DEPARTMENTS, LOCK, require_unique_name
-from users import ADMIN_ONLY
 
 router = APIRouter(prefix="/api/departments")
 

@@ -3,17 +3,17 @@ import { $, optionsHtml, settings, showError } from "./dom.js";
 import { initDepartments, renderDepartments } from "./admin-departments.js";
 import { initFields, renderFields, showFieldForm } from "./admin-fields.js";
 import { initUsers, renderUsers } from "./admin-users.js";
-import { currentUser, state } from "./state.js";
+import { currentUser, isAdmin, state } from "./state.js";
+import { renderRights } from "./detail.js";
 import { renderVotes } from "./votes.js";
 
 const MESSAGES = ["department-msg", "field-msg", "user-msg"];
 
 function render() {
-  if (!currentUser()) state.userId = "admin";   // gemerkter Testnutzer wurde gelöscht
+  if (!currentUser()) state.userId = "admin";   // gewählter Testnutzer wurde gelöscht
   $("user").innerHTML = optionsHtml(state.users.map((u) => [u.id, u.name]), state.userId);
-  const isAdmin = currentUser().right === "admin";
-  $("departments-panel").hidden = !isAdmin;
-  $("users-panel").hidden = !isAdmin;
+  $("departments-panel").hidden = !isAdmin();
+  $("users-panel").hidden = !isAdmin();
   renderFields();
   renderUsers();
 }
@@ -43,10 +43,10 @@ function switchUser(e) {
   showFieldForm(null);
   renderAdmin();
   renderVotes();
+  renderRights();
 }
 
 export function initAdmin() {
-  state.userId = settings.get("test-user", "admin");
   $("user").addEventListener("change", switchUser);
   initDepartments(run);
   initFields(run);

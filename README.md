@@ -1,19 +1,20 @@
 # spotter-ARC
 
 Übersicht der Ausschreibungen, die gerade entdeckt und für ein Angebot (Bid) evaluiert werden.
-Die Technik folgt quackflow-F14, der Look app-portal (nur dunkel). **Erster Entwurf (0.5.0).**
+Die Technik folgt quackflow-F14, der Look app-portal (nur dunkel). **Erster Entwurf (0.6.0).**
 
 ## Start
 
 ```bash
-docker compose up -d --build      # http://localhost:8766
+echo "ADMIN_PASSWORD=<eigenes Passwort>" > .env   # wird nicht eingecheckt
+docker compose up -d --build                     # http://localhost:8766, anmelden als „Admin“
 ```
 
 Ohne Docker:
 
 ```bash
 pip install -r requirements-dev.txt
-(cd app && DATA_DIR=../data uvicorn main:app --port 8766 --reload)
+(cd app && ADMIN_PASSWORD=<eigenes Passwort> DATA_DIR=../data uvicorn main:app --port 8766 --reload)
 pytest
 ```
 
@@ -26,7 +27,7 @@ Der Workflow `.github/workflows/docker-hub.yml` testet und baut bei jedem Push a
 Fertiges Image starten:
 
 ```bash
-docker run -d -p 8766:8000 -e DATA_DIR=/data -v spotter-data:/data <benutzer>/spotter-arc:latest
+docker run -d -p 8766:8000 -e DATA_DIR=/data -e ADMIN_PASSWORD=<eigenes Passwort> -v spotter-data:/data <benutzer>/spotter-arc:latest
 ```
 
 ## Release Notes
@@ -60,6 +61,13 @@ Werte für das Formular in Argo CD:
 | Namespace | derselbe, in dem HTTPRoute und ListenerSet der Plattform liegen |
 | Helm → Values Files | `values-prod.yaml` |
 
+**Vor dem ersten Start** im selben Namespace das Secret mit den Zugangsdaten anlegen. Ohne dieses Secret startet die App, lässt aber
+niemanden hinein. Nach einer Änderung am Secret den Pod neu starten.
+
+```bash
+kubectl create secret generic spotter-arc-auth -n <namespace> --from-literal=admin-password='<eigenes Passwort>'
+```
+
 Von außen erreichbar wird die App über eine HTTPRoute der Plattform auf den Service `spotter-arc` (Port 80).
 Nennt die Route bei `backendRefs` keinen Namespace, muss der Service im selben Namespace liegen wie die Route.
 Unter einem Unterpfad (z. B. `/spotter`) läuft die App, wenn die Route das Präfix entfernt (`URLRewrite` auf `/`).
@@ -74,8 +82,12 @@ Die Daten liegen auf einem PVC, deshalb läuft genau ein Pod. Das PVC bleibt erh
   Antworten, ändern darf sie nur die eigene Abteilung oder der Admin. Der Status der Ausschreibung bleibt davon unberührt.
   Die Klarnamen vergibt der Admin, sie stehen nur im Datenordner und nie im Code oder Image.
 - Admin-Ansicht (`#admin`): Namen der Abteilungen, eigene Felder vom Typ Text, Zahl, Datum, Ja/Nein oder Auswahl, dazu Testnutzer.
-  Recht „sehen“: Felder sehen. „anlegen“: zusätzlich neue Felder anlegen. Ändern, Löschen und Testnutzer: nur Admin.
-- **Keine Anmeldung:** Der Testnutzer wird im Browser gewählt (Header `X-Test-User`). Das schützt keine Daten.
+- **Anmeldung (Prototyp):** Ohne Anmeldung ist nichts lesbar. „Admin“ meldet sich mit `ADMIN_PASSWORD` an und vergibt den Testnutzern
+  Passwörter. Anmeldungen gelten 12 Stunden und enden bei jedem Neustart. Noch keine zentrale Anmeldung über app-portal.
+- Rechte: „Nur sehen“ darf lesen und für die eigene Abteilung antworten. „Sehen und anlegen“ darf zusätzlich Ausschreibungen anlegen und
+  ändern sowie Felder anlegen. Alles andere, auch Löschen, darf nur der Admin. Er kann die Rechte über „Ansicht als“ ausprobieren.
+- Andere Systeme legen Ausschreibungen mit `POST /api/tenders` und dem Header `Authorization: Bearer <INTAKE_TOKEN>` an. Der Schlüssel
+  steht im Secret unter `intake-token` und erlaubt nur diesen einen Aufruf.
 - Einträge werden von Hand gepflegt und in `data/*.json` gespeichert.
 - Beim ersten Start erscheinen erfundene, als „Beispiel“ gekennzeichnete Einträge.
-- Noch nicht enthalten: Anbindung an eine Datenquelle, Anmeldung.
+- Noch nicht enthalten: Anbindung an eine Datenquelle, zentrale Anmeldung.

@@ -1,14 +1,19 @@
 // Alle Aufrufe an das Backend an einer Stelle
 import { state } from "./state.js";
 
+let onLoggedOut = () => {};
+/** Wird gerufen, wenn das Backend eine Anmeldung verlangt. */
+export const whenLoggedOut = (callback) => { onLoggedOut = callback; };
+
 async function request(path, method = "GET", data) {
-  const options = { method, headers: { "X-Test-User": state.userId } };
+  const options = { method, headers: state.userId ? { "X-Test-User": state.userId } : {} };
   if (data) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(data);
   }
   const r = await fetch(path, options);
   const body = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== "api/login") onLoggedOut();
   if (!r.ok) throw new Error(detailText(body.detail) || `Fehler ${r.status}`);
   return body;
 }
@@ -18,6 +23,8 @@ const detailText = (d) => Array.isArray(d) ? d.map((e) => e.msg.replace("Value e
 
 export const api = {
   health: () => request("api/health"),
+  login: (name, password) => request("api/login", "POST", { name, password }),
+  logout: () => request("api/logout", "POST"),
   list: () => request("api/tenders"),
   create: (t) => request("api/tenders", "POST", t),
   update: (id, t) => request(`api/tenders/${encodeURIComponent(id)}`, "PUT", t),

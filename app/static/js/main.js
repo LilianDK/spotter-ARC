@@ -1,8 +1,9 @@
-// Einstieg: Bereiche verdrahten und Daten laden
-import { $, showError } from "./dom.js";
+// Einstieg: Bereiche verdrahten, anmelden und Daten laden
+import { $, settings, showError } from "./dom.js";
 import { initAdmin, renderAdmin } from "./admin.js";
-import { api } from "./api.js";
-import { closeDetail, initDetail, openTender } from "./detail.js";
+import { api, whenLoggedOut } from "./api.js";
+import { closeDetail, initDetail, openTender, renderRights } from "./detail.js";
+import { initLogin, showLogin } from "./login.js";
 import { state } from "./state.js";
 import { initTable, renderTable } from "./table.js";
 
@@ -23,21 +24,46 @@ async function removeExamples() {
   } catch (err) { showError("list-msg", err); }
 }
 
-async function load() {
+/** Daten laden und zeigen. Ohne Anmeldung erscheint stattdessen das Anmeldeformular. */
+async function start() {
   try {
-    const [health, tenders, departments, fields, users] = await Promise.all(
-      [api.health(), api.list(), api.listDepartments(), api.listFields(), api.listUsers()]);
-    $("version").textContent = `v${health.version}${health.build ? ` · ${health.build}` : ""}`;
-    Object.assign(state, { tenders, departments, fields, users });
+    state.userId = null;
+    const [users, tenders, departments, fields] = await Promise.all([api.listUsers(), api.list(), api.listDepartments(), api.listFields()]);
+    const [me] = users;   // der Admin steht vorn, alle anderen sehen nur sich selbst
+    const admin = me.right === "admin";
+    Object.assign(state, { users, tenders, departments, fields, userId: admin ? settings.get("test-user", me.id) : me.id });
+    $("nav").hidden = $("account").hidden = false;
+    $("user-switch").hidden = !admin;
+    $("account-name").textContent = me.name;
+    $("view-login").hidden = true;
     renderAdmin();
-    renderTable();
-  } catch (err) { showError("list-msg", err); }
+    renderRights();
+    closeDetail();
+    showView();
+  } catch (err) {
+    if ($("view-login").hidden) {
+      showView();
+      showError("list-msg", err);
+    }
+  }
 }
 
+async function showVersion() {
+  const { version, build } = await api.health();
+  $("version").textContent = `v${version}${build ? ` · ${build}` : ""}`;
+}
+
+whenLoggedOut(showLogin);
+initLogin(start);
 initTable(openTender);
 initDetail();
 initAdmin();
 $("remove-examples").addEventListener("click", removeExamples);
-addEventListener("hashchange", () => { closeDetail(); showView(); scrollTo(0, 0); });
-showView();
-load();
+addEventListener("hashchange", () => {
+  if (!$("view-login").hidden) return;
+  closeDetail();
+  showView();
+  scrollTo(0, 0);
+});
+showVersion().catch(() => {});   // nur Anzeige
+start();

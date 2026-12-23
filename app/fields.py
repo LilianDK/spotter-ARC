@@ -4,9 +4,9 @@ from datetime import date
 
 from fastapi import APIRouter, HTTPException
 
+from auth import ADMIN_ONLY, EDITORS
 from models import CustomField, CustomFieldIn, FieldChange
 from store import FIELDS, LOCK, TENDERS, new_id, require_unique_name
-from users import ADMIN_ONLY, FIELD_CREATORS
 
 router = APIRouter(prefix="/api/fields")
 
@@ -16,7 +16,7 @@ def list_fields() -> list[CustomField]:
     return FIELDS.load()
 
 
-@router.post("", status_code=201, dependencies=FIELD_CREATORS)
+@router.post("", status_code=201, dependencies=EDITORS)
 def create_field(data: CustomFieldIn) -> CustomField:
     with LOCK:
         fields = FIELDS.load()
