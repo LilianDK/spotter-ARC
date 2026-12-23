@@ -51,6 +51,7 @@ Vote = Literal["anbieten", "ablehnen"]
 
 class Tender(TenderIn):
     id: str
+    analysis_id: str | None = None   # gespeicherte Auswertung der Unterlagen (analysis/)
     votes: dict[str, Vote] = Field(default_factory=dict)   # Abteilungs-ID -> Rückmeldung, fehlt = offen
     example: bool = False   # erfundener Beispieleintrag
 

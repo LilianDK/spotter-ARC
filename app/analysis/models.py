@@ -2,7 +2,7 @@
 from datetime import date
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, Field, field_validator
 
 from analysis.passages import place
 
@@ -187,6 +187,7 @@ class Finding(BaseModel):
     clause: str = ""     # Ziffer, z. B. "§ 7 Abs. 2"; leer, wenn sie nicht im Text steht
     topic: str = ""
     risk: Risk
+    topics: list[str] = []   # Themen aus den Regeln der Risiko-Ampel, die auf die Ziffer zutreffen
     issue: str
     measures: list[Measure] = []
     quote: str = ""      # geprüftes wörtliches Zitat
@@ -245,6 +246,7 @@ class TenderEntry(BaseModel):
     deadline: date | None = None
     volume_eur: Amount | None = None
     notes: str = Field("", max_length=10000)
+    analysis_id: str | None = Field(None, max_length=60)   # gespeicherte Auswertung, die dazugehört
 
     @field_validator("title")
     @classmethod
@@ -257,6 +259,16 @@ class TenderEntry(BaseModel):
         if v and not v.lower().startswith(("http://", "https://")):
             raise ValueError("Der Link muss mit http:// oder https:// beginnen.")
         return v
+
+
+class AnalysisLink(BaseModel):
+    """Auswertung, die zu einer Ausschreibung gehört."""
+    analysis_id: str = Field(max_length=60)
+
+
+class RunningStep(BaseModel):
+    """Aktueller Schritt einer laufenden Auswertung, leer = fertig."""
+    step: str = Field(max_length=300)
 
 
 # ---------- Management-Bericht ----------
@@ -287,6 +299,8 @@ class ReportClause(BaseModel):
     issue: str
     quote: str = ""
     measure: str = ""
+    reviewed_risk: Risk | None = None   # nur aus der kritischen Prüfung, zählt für die Risiko-Ampel. None = nur von Legal erwartet
+    topics: list[str] = []              # zutreffende Themen der Risiko-Ampel
     legal: bool = False   # Legal hat Vergleichbares früher beanstandet
     sources: list[int] = []
 
@@ -320,6 +334,8 @@ class Opportunity(ReportRequest):
     details: dict[str, list[ReportItem]] = {}
     parts: list[OpportunityPart] = []
     warnings: list[str] = []
+    review_gaps: list[str] | None = None   # was an der kritischen Prüfung fehlt, leer = vollständig, None = unbekannt (ältere Auswertung)
+    reviewed_at: AwareDatetime | None = None   # Beginn der Prüfung, danach richtet sich, welche Regeln galten
 
 
 class Progress(BaseModel):

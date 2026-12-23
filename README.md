@@ -35,6 +35,10 @@ Der Bereich **Analyse** stammt aus [probe-ARC](https://github.com/LilianDK/probe
 - „Nur sehen“ liest Auswertungen und stellt Fragen im Chat. „Sehen und anlegen“ wertet Unterlagen aus. Prompts ändern und löschen darf nur der Admin.
 - Gespeichert wird unter `analyse/` im Datenordner: Prompts, Legal-Einwände, Berichte und Auswertungen samt ausgelesenem Text, im Klartext und sichtbar
   für alle angemeldeten Nutzer. Die Originaldateien werden nicht gespeichert.
+- Eine Auswertung gehört zu höchstens einer Ausschreibung (`analysis_id`). Neue Unterlagen ersetzen sie, Haken und Notizen bleiben.
+- **Risiko-Ampel:** Die KI stuft einzelne Ziffern ein und erkennt Themen. Die Farbe rechnet `app/analysis/risk.py` ohne KI aus, nach den
+  Regeln unter `#admin-ampel`. Es gilt die erste, die zutrifft: Rot, Gelb, Grün. Grenzwerte wirken sofort, Stufen und neue Themen erst ab
+  der nächsten Auswertung. Fehlt etwas an der Prüfung, gibt es kein Grün. Erwartete Einsprüche von Legal zählen nicht mit.
 - Eine laufende Auswertung bricht ab, wenn der Tab geschlossen oder neu geladen wird.
 - Der Chat braucht ein Embedding-Modell, bei Ollama einmal `ollama pull bge-m3`. Ohne es sucht er nur nach Stichwörtern.
 - Stellschrauben für den Chat stehen in [`steering.toml`](charts/spotter-arc/steering.toml), Adresse und Modell der KI in den Helm-Values unter `llm`.
@@ -106,7 +110,7 @@ Die Daten liegen auf einem PVC, deshalb läuft genau ein Pod. Das PVC bleibt erh
 - Zwei Abteilungen melden je Ausschreibung zurück, ob sie anbieten wollen oder ablehnen (sonst „Offen“). Alle sehen beide
   Antworten, ändern darf sie nur die eigene Abteilung oder der Admin. Der Status der Ausschreibung bleibt davon unberührt.
   Die Klarnamen vergibt der Admin, sie stehen nur im Datenordner und nie im Code oder Image.
-- Admin-Ansicht (`#admin`): Namen der Abteilungen, eigene Felder vom Typ Text, Zahl, Datum, Ja/Nein oder Auswahl, dazu Testnutzer.
+- Admin-Ansicht (`#admin`): Namen der Abteilungen, eigene Felder vom Typ Text, Zahl, Datum, Ja/Nein oder Auswahl, Testnutzer und die Regeln der Risiko-Ampel.
 - **Anmeldung (Prototyp):** Ohne Anmeldung ist nichts lesbar. „Admin“ meldet sich mit `ADMIN_PASSWORD` an und vergibt den Testnutzern
   Passwörter. Anmeldungen gelten 12 Stunden und enden bei jedem Neustart. Noch keine zentrale Anmeldung über app-portal.
 - Rechte: „Nur sehen“ darf lesen und für die eigene Abteilung antworten. „Sehen und anlegen“ darf zusätzlich Ausschreibungen anlegen und
@@ -115,4 +119,4 @@ Die Daten liegen auf einem PVC, deshalb läuft genau ein Pod. Das PVC bleibt erh
   steht im Secret unter `intake-token` und erlaubt nur diesen einen Aufruf.
 - Einträge werden von Hand gepflegt und in `data/*.json` gespeichert.
 - Beim ersten Start erscheinen erfundene, als „Beispiel“ gekennzeichnete Einträge.
-- Noch nicht enthalten: Verknüpfung der Auswertung mit ihrer Ausschreibung, Risiko-Ampel, Anbindung an eine Datenquelle, zentrale Anmeldung.
+- Noch nicht enthalten: Anbindung an eine Datenquelle, zentrale Anmeldung.

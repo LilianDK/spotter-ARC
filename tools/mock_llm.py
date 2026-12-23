@@ -90,7 +90,7 @@ def answer(system: str, prompt: str) -> dict:
     if "PRÜFAUFTRAG" in prompt:
         rows = re.findall(r"^\[(\d+)\] \(.*?\)\n(.*?)(?=\n\n\[\d+\] |\n\"\"\")", prompt, re.M | re.S)
         return {"befunde": [{"ziffer": (re.search(r"\d+\.\d+", t) or [None])[0], "thema": "Vertragsstrafe" if "strafe" in t else "Haftung",
-                             "risiko": "hoch" if "strafe" in t else "mittel", "problem": "Testbefund ohne echtes Modell.",
+                             "risiko": "hoch" if "strafe" in t else "mittel", "themen": [2] if "strafe" in t else [], "problem": "Testbefund ohne echtes Modell.",
                              "massnahmen": [{"art": "vermindern", "text": "Testmaßnahme."}], "zitat": t.strip().split("\n")[-1][:200], "quellen": [int(n)]}
                             for n, t in rows if re.search("strafe|Haftung", t)]}
     if "Fragenkatalog" in prompt:

@@ -19,6 +19,9 @@ export const state = {
   users: [],
   userId: null,                        // angemeldeter Nutzer, beim Admin der unter „Ansicht als“ gewählte
   tenders: [],
+  lights: {},                          // Kennung der Auswertung -> Risiko-Ampel mit Begründung
+  running: {},                         // Kennung der Ausschreibung -> Schritt der laufenden Auswertung
+  rulesChanged: null,                  // letzte Änderung an den Regeln der Ampel, null = Standard
   selectedId: null,                    // null = nichts gewählt oder neuer Eintrag
   filter: "aktuell",
   search: "",
@@ -28,6 +31,9 @@ export const state = {
 export const currentUser = () => state.users.find((u) => u.id === state.userId);
 export const isAdmin = () => currentUser()?.right === "admin";
 export const canEdit = () => ["admin", "anlegen"].includes(currentUser()?.right);
+
+/** Ampel einer Ausschreibung, undefined ohne Auswertung. */
+export const lightOf = (t) => state.lights[t.analysis_id];
 
 // Listen immer ersetzen statt verändern: Eintrag mit gleicher id austauschen, sonst anhängen
 export const withItem = (list, item) =>

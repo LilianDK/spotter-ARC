@@ -2,11 +2,13 @@
 
 Aufbau:
   routes.py            Schnittstellen zusammensetzen, Status der KI
-  api/                 Schnittstellen: Einstellungen, Verarbeitung, Chat, Legal-Kommentare, Berichte, Opportunity Files
+  api/                 Schnittstellen: Einstellungen, Verarbeitung, Chat, Legal-Kommentare, Berichte, Opportunity Files, Risiko-Ampel
   llm/                 Aufgaben für das lokale Sprachmodell
   storage/             Dateien im Datenordner (Unterordner analyse/)
   defaults.py          Standardtexte: Kriterien, Anatomie-Teile und Prompts
   passages.py          Text in Abschnitte teilen, Zitate am Original prüfen
+  risk.py              Risiko-Ampel: Regeln und Berechnung ohne KI
+  running.py           laufende Auswertungen für die Übersicht
   steering.py          Stellschrauben für den Chat aus der Steering-Datei
   chunks.py            Unterlagen für die Suche in überlappende Chunks schneiden
   search.py            Chunks zu einer Frage suchen

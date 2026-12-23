@@ -1,7 +1,8 @@
 // Tabelle mit Filter, Suche und Sortierung
 import { $, EMPTY, esc } from "./dom.js";
 import { daysUntil, remainingText, showDate, showEuro, showNumber } from "./format.js";
-import { PHASE_HELP, PHASES, state, STATUS, VOTES } from "./state.js";
+import { countsText, LEVELS, lightHtml } from "./risk.js";
+import { lightOf, PHASE_HELP, PHASES, state, STATUS, VOTES } from "./state.js";
 
 const FILTERS = {
   aktuell: ["Aktuell", ["entdeckt", "evaluierung"]],
@@ -10,8 +11,8 @@ const FILTERS = {
   entschieden: ["Entschieden", ["bid", "no_bid"]],
   alle: ["Alle", Object.keys(STATUS)],
 };
-const COLUMNS = [["title", "Ausschreibung"], ["status", "Status"], ["phase", "Phase"], ["votes", "Rückmeldung"], ["deadline", "Abgabefrist"],
-  ["volume_eur", "Volumen"], ["owner", "Verantwortlich"]];
+const COLUMNS = [["title", "Ausschreibung"], ["risk", "Vertragsrisiko"], ["status", "Status"], ["phase", "Phase"], ["votes", "Rückmeldung"], ["deadline", "Abgabefrist"],
+  ["volume_eur", "Volumen"]];
 const SOON_DAYS = 7;
 const DEFAULT_SORT = { key: "deadline", dir: 1 };
 
@@ -23,10 +24,11 @@ function deadlineCell(t) {
   return `<td class="nowrap${soon ? " soon" : ""}">${showDate(t.deadline)}${open ? `<span class="sub">${remainingText(days)}</span>` : ""}</td>`;
 }
 
-// Wonach eine Spalte sortiert: Status und Phase nach ihrer Reihenfolge, Rückmeldungen nach Zahl der offenen Antworten
+// Wonach eine Spalte sortiert: Status und Phase nach ihrer Reihenfolge, Risiko mit dem höchsten zuerst, Rückmeldungen nach Zahl der offenen Antworten
 function sortValue(t, key) {
   if (key === "status") return Object.keys(STATUS).indexOf(t.status);
   if (key === "phase") return Object.keys(PHASES).indexOf(t.phase);
+  if (key === "risk") return lightOf(t)?.level && Object.keys(LEVELS).indexOf(lightOf(t).level);
   if (key === "votes") return state.departments.filter((d) => !t.votes[d.id]).length;
   return key in t ? t[key] : t.custom[key];
 }
@@ -72,16 +74,26 @@ function votesCell(votes) {
   }).join("")}</td>`;
 }
 
+function riskCell(t) {
+  const light = lightOf(t);
+  if (state.running[t.id]) return `<td>${lightHtml(null, "Wird analysiert")}<span class="sub">${esc(state.running[t.id])}</span></td>`;
+  if (!light) return `<td class="nowrap">${lightHtml(null, "Nicht analysiert")}</td>`;
+  return `<td>${lightHtml(light.level, LEVELS[light.level] || "Ohne Farbe")}<span class="sub">${countsText(light)}${light.gaps.length ? ", Prüfung unvollständig" : ""}</span></td>`;
+}
+
+/** Einstufung der Unterlagen, soweit eindeutig. */
+const verdictTag = (t) => (["RFI", "RFP"].includes(lightOf(t)?.verdict) ? `<span class="tag">${lightOf(t).verdict}</span> ` : "");
+
 function row(t) {
   return `<tr data-id="${esc(t.id)}" class="${t.id === state.selectedId ? "selected" : ""}">
     <td class="title"><button type="button">${esc(t.title)}</button>${t.example ? ' <span class="tag">Beispiel</span>' : ""}
-      <span class="sub">${esc(t.client)}</span></td>
+      <span class="sub">${verdictTag(t)}${esc(t.client)}</span></td>
+    ${riskCell(t)}
     <td><span class="state ${t.status}">${STATUS[t.status]}</span><span class="sub nowrap">entdeckt ${showDate(t.discovered)}</span></td>
     ${phaseCell(t.phase)}
     ${votesCell(t.votes)}
     ${deadlineCell(t)}
-    <td class="nowrap num">${t.volume_eur === null ? EMPTY : showEuro(t.volume_eur)}</td>
-    <td>${esc(t.owner) || EMPTY}</td>${tableFields().map((f) => customCell(f, t.custom[f.id])).join("")}</tr>`;
+    <td class="nowrap num">${t.volume_eur === null ? EMPTY : showEuro(t.volume_eur)}</td>${tableFields().map((f) => customCell(f, t.custom[f.id])).join("")}</tr>`;
 }
 
 function renderFilters(found) {

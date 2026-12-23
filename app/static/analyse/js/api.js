@@ -94,7 +94,6 @@ export const api = {
   saveReportPrompts: (prompts) => put("../api/analyse/report/prompts", prompts),
   collectAnalysis: (name, kind, passages) => post("../api/analyse/report/collect", { name, kind, passages }),
   condense: (name, key, items, passages) => post("../api/analyse/report/condense", { name, key, items, passages }),
-  saveReport: (data) => post("../api/analyse/reports", data),
   async previewReport(data) {
     return (await download("../api/analyse/report", data, (status) => `Der Bericht konnte nicht erstellt werden (${status}).`)).blob();
   },
@@ -108,6 +107,12 @@ export const api = {
   removeOpportunity: (id) => remove(`../api/analyse/opportunities/${encodeURIComponent(id)}`),
 
   // Ergebnis weitergeben
+  listTenders: () => request("../api/tenders"),
+  listDepartments: () => request("../api/departments"),
+  vote: (id, department, vote) => put(`../api/tenders/${encodeURIComponent(id)}/votes/${encodeURIComponent(department)}`, { vote }),
+  getLights: () => request("../api/analyse/risk/lights"),
+  linkAnalysis: (tenderId, id) => put(`../api/analyse/tender/${encodeURIComponent(tenderId)}/analysis`, { analysis_id: id }),
+  setRunning: (tenderId, step) => put(`../api/analyse/tender/${encodeURIComponent(tenderId)}/running`, { step }),
   createTender: (entry) => post("../api/analyse/tender", entry),
   async exportZip(data) {
     const r = await download("../api/analyse/export", data, (status) => `Export fehlgeschlagen (${status})`);

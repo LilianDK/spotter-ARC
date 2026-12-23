@@ -12,6 +12,9 @@ from analysis.llm.client import error_text
 from analysis.passages import blocks, chunk
 
 MAX_BYTES = config.MAX_UPLOAD_MB * 1024 * 1024
+REPORT_HEADERS = {   # Berichte enthalten Texte der KI, sie dürfen nichts nachladen
+    "Content-Security-Policy": "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'",
+    "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex"}
 
 
 def dump(items: Iterable[BaseModel]) -> list[dict]:

@@ -48,7 +48,7 @@
 <main id="view-tenders" class="layout" hidden>
 <div class="page-head">
   <h1>Ausschreibungen</h1>
-  <p class="lead">Welche Ausschreibungen gerade entdeckt und für ein Angebot (Bid) evaluiert werden, und welche Abteilung anbieten will.</p>
+  <p class="lead">Entdecken, Unterlagen analysieren und gemeinsam entscheiden, ob wir anbieten.</p>
 </div>
 
 <section class="work">
@@ -60,9 +60,11 @@
   <div class="panel">
     <div class="toolbar">
       <div id="filters" class="filters" role="group" aria-label="Nach Status filtern"></div>
-      <span class="spacer"></span>
-      <input id="search" class="input" type="search" placeholder="Suchen" aria-label="Ausschreibungen durchsuchen">
-      <button id="add" class="primary" type="button">+ Ausschreibung</button>
+      <div class="tools">
+        <input id="search" class="input" type="search" placeholder="Suchen" aria-label="Ausschreibungen durchsuchen">
+        <button id="add" class="secondary" type="button">+ Ohne Unterlagen</button>
+        <a id="upload" class="button primary" href="analyse/">Unterlagen hochladen</a>
+      </div>
     </div>
     <details class="phases">
       <summary>Was bedeuten die Phasen?</summary>
@@ -76,6 +78,7 @@
       </table>
     </div>
     <p id="empty" class="hint" hidden></p>
+    <p class="hint">Die Ampel folgt den <a href="#admin-ampel">Regeln aus dem Admin-Bereich</a>. Die KI kann Ziffern übersehen, ihre Prüfung ersetzt keine Rechtsberatung.</p>
   </div>
 </section>
 
@@ -86,28 +89,32 @@
     Wähle in der Tabelle eine Ausschreibung, um sie anzusehen oder zu bearbeiten.
   </div>
   <form id="detail" class="detail" hidden novalidate>
-    <div id="votes" class="votes wide"></div>
-    <label class="wide">Titel <input name="title" class="input" maxlength="300"></label>
-    <label class="wide">Auftraggeber <input name="client" class="input" maxlength="200"></label>
-    <label>Status <select name="status" class="input"></select></label>
-    <label>Phase <select name="phase" class="input" aria-describedby="phase-help"></select></label>
-    <p id="phase-help" class="phase-help wide"></p>
-    <label class="wide">Verantwortlich <input name="owner" class="input" maxlength="200"></label>
-    <label>Abgabefrist <input name="deadline" class="input" type="date"></label>
-    <label>Entdeckt am <input name="discovered" class="input" type="date"></label>
-    <label>Volumen in Euro <input name="volume_eur" class="input" type="number" min="0" step="any"></label>
-    <label>Quelle <input name="source" class="input" maxlength="200"></label>
-    <label class="wide">Link <input name="url" class="input" type="url" maxlength="2000" placeholder="https://"></label>
-    <a id="open-link" class="wide" target="_blank" rel="noopener noreferrer" hidden>Ausschreibung öffnen</a>
-    <label class="wide">Notiz <textarea name="notes" class="input" rows="4" maxlength="10000"></textarea></label>
-    <div id="custom-inputs" class="custom wide"></div>
-    <div id="detail-msg" class="msg wide" role="status"></div>
-    <div class="foot wide">
-      <button id="delete" class="ghost" type="button">Löschen</button>
-      <span class="spacer"></span>
-      <button id="cancel" class="ghost" type="button">Abbrechen</button>
-      <button class="primary" type="submit">Speichern</button>
-    </div>
+    <div id="detail-title"></div>
+    <div id="votes" class="votes"></div>
+    <div id="analysis" class="analysis"></div>
+    <div id="detail-msg" class="msg" role="status"></div>
+    <details id="edit"><summary>Angaben zur Ausschreibung</summary><div class="inputs">
+      <label class="wide">Titel <input name="title" class="input" maxlength="300"></label>
+      <label class="wide">Auftraggeber <input name="client" class="input" maxlength="200"></label>
+      <label>Status <select name="status" class="input"></select></label>
+      <label>Phase <select name="phase" class="input" aria-describedby="phase-help"></select></label>
+      <p id="phase-help" class="phase-help wide"></p>
+      <label class="wide">Verantwortlich <input name="owner" class="input" maxlength="200"></label>
+      <label>Abgabefrist <input name="deadline" class="input" type="date"></label>
+      <label>Entdeckt am <input name="discovered" class="input" type="date"></label>
+      <label>Volumen in Euro <input name="volume_eur" class="input" type="number" min="0" step="any"></label>
+      <label>Quelle <input name="source" class="input" maxlength="200"></label>
+      <label class="wide">Link <input name="url" class="input" type="url" maxlength="2000" placeholder="https://"></label>
+      <a id="open-link" class="wide" target="_blank" rel="noopener noreferrer" hidden>Ausschreibung öffnen</a>
+      <label class="wide">Notiz <textarea name="notes" class="input" rows="4" maxlength="10000"></textarea></label>
+      <div id="custom-inputs" class="custom wide"></div>
+      <div class="foot wide">
+        <button id="delete" class="ghost" type="button">Löschen</button>
+        <span class="spacer"></span>
+        <button id="cancel" class="ghost" type="button">Abbrechen</button>
+        <button class="primary" type="submit">Speichern</button>
+      </div>
+    </div></details>
   </form>
 </aside>
 </main>
@@ -115,11 +122,17 @@
 <main id="view-admin" class="layout single" hidden>
 <div class="page-head">
   <h1>Admin</h1>
-  <p class="lead">Abteilungen benennen, eigene Felder anlegen und Testnutzer verwalten.</p>
+  <nav id="admin-tabs" class="nav" aria-label="Bereiche der Verwaltung">
+    <a href="#admin">Abteilungen</a>
+    <a href="#admin-felder">Felder</a>
+    <a href="#admin-nutzer">Testnutzer</a>
+    <a href="#admin-ampel">Risiko-Ampel</a>
+    <a href="analyse/">Prompts der Analyse</a>
+  </nav>
 </div>
-<section class="work">
-  <div class="notice">„Nur sehen“ darf lesen und für die eigene Abteilung antworten. „Sehen und anlegen“ darf auch Ausschreibungen bearbeiten und Felder anlegen. Löschen darf nur der Admin.</div>
-  <div id="departments-panel" class="panel">
+<section id="tab-abteilungen" class="work" data-admin-tab>
+  <p id="departments-readonly" class="notice">Die Namen der Abteilungen ändert nur der Admin.</p>
+  <div id="departments-form-panel" class="panel">
     <h2>Abteilungen</h2>
     <p class="hint">Diese Namen sehen alle Nutzer in der Tabelle und in den Details.</p>
     <form id="department-form" class="inline-form" novalidate>
@@ -128,6 +141,8 @@
     </form>
     <div id="department-msg" class="msg" role="status"></div>
   </div>
+</section>
+<section id="tab-felder" class="work" data-admin-tab>
   <div class="panel">
     <h2>Felder</h2>
     <div class="table-wrap"><table>
@@ -146,6 +161,10 @@
     <p id="fields-readonly" class="hint">Dieser Nutzer darf Felder nur sehen.</p>
     <div id="field-msg" class="msg" role="status"></div>
   </div>
+</section>
+<section id="tab-nutzer" class="work" data-admin-tab>
+  <div class="notice">„Nur sehen“ darf lesen und für die eigene Abteilung antworten. „Sehen und anlegen“ darf auch Ausschreibungen bearbeiten und Felder anlegen. Löschen darf nur der Admin.</div>
+  <p id="users-readonly" class="notice">Testnutzer verwaltet nur der Admin.</p>
   <div id="users-panel" class="panel">
     <h2>Testnutzer</h2>
     <div class="table-wrap"><table>
@@ -161,6 +180,49 @@
     </form>
     <div id="user-msg" class="msg" role="status"></div>
   </div>
+</section>
+<section id="tab-ampel" data-admin-tab>
+  <p id="risk-readonly" class="notice">Nach diesen Regeln entsteht die Risiko-Ampel. Ändern darf sie nur der Admin.</p>
+  <form id="risk-form" class="risk-layout" novalidate>
+  <div class="work">
+    <div class="panel">
+      <h2>1. Wann ist eine einzelne Ziffer riskant? <span class="tag">ab der nächsten Auswertung</span></h2>
+      <p class="hint">Danach stuft die KI jede ungünstige Vertragsziffer ein.</p>
+      <div class="rule-grid">
+        <label for="risk-hoch" class="light hoch">Hoch</label><textarea id="risk-hoch" name="hoch" class="input" rows="2" maxlength="1000"></textarea>
+        <label for="risk-mittel" class="light mittel">Mittel</label><textarea id="risk-mittel" name="mittel" class="input" rows="2" maxlength="1000"></textarea>
+        <label for="risk-niedrig" class="light niedrig">Niedrig</label><textarea id="risk-niedrig" name="niedrig" class="input" rows="2" maxlength="1000"></textarea>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>2. Welche Themen zählen immer? <span class="tag">neue Themen ab der nächsten Auswertung</span></h2>
+      <p class="hint">Diese Themen heben die Ampel an, egal wie die KI die Ziffer einstuft. Ob ein Thema vorkommt, erkennt die KI. Ein umbenanntes Thema gilt als neu.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Thema</th><th scope="col">Ampel</th><th scope="col"><span class="sr-only">Aktionen</span></th></tr></thead>
+        <tbody id="topic-rows"></tbody>
+      </table></div>
+      <p><button id="topic-add" class="secondary" type="button">+ Thema</button></p>
+    </div>
+    <div class="panel">
+      <h2>3. Wann springt die Ampel um? <span class="tag">sofort für alle Ausschreibungen</span></h2>
+      <p class="hint">Das rechnet die App selbst, ohne KI. Es gilt die erste Regel, die zutrifft.</p>
+      <div class="rule-grid lines">
+        <span class="light hoch">Rot</span><div>ab <input name="red_high" class="input" type="number" min="1" max="999" aria-label="Rot ab so vielen Ziffern mit Risiko hoch"> Ziffern mit Risiko hoch oder ab
+          <input name="red_medium" class="input" type="number" min="1" max="999" aria-label="Rot ab so vielen Ziffern mit Risiko mittel"> Ziffern mit Risiko mittel</div>
+        <span class="light mittel">Gelb</span><div>ab <input name="yellow_medium" class="input" type="number" min="1" max="999" aria-label="Gelb ab so vielen Ziffern mit Risiko mittel"> Ziffern mit Risiko mittel</div>
+        <span class="light niedrig">Grün</span><div>wenn die Prüfung vollständig war und keine andere Regel zutrifft</div>
+        <span class="light none">Ohne Farbe</span><div>wenn Unterlagen fehlen oder die Prüfung nicht vollständig war</div>
+      </div>
+    </div>
+  </div>
+  <aside id="risk-side" class="viewer" aria-label="Vorschau">
+    <div class="viewer-head"><span class="label">Vorschau vor dem Speichern</span></div>
+    <div class="side-body"><div id="risk-preview"></div>
+      <div id="risk-msg" class="msg" role="status"></div>
+      <div class="foot"><button id="risk-reset" class="ghost" type="button">Auf Standard zurücksetzen</button><span class="spacer"></span>
+        <button class="primary" type="submit">Speichern</button></div></div>
+  </aside>
+  </form>
 </section>
 </main>
 <script type="module" src="js/main.js"></script>

@@ -2,6 +2,26 @@
 
 Neueste Version oben. Der oberste Abschnitt gehört zur Version in `app/VERSION` und wird nach dem Build als GitHub-Release veröffentlicht.
 
+## 0.8.0 (2026-12-23)
+
+**Neu**
+- Risiko-Ampel in der Tabelle: Jede ausgewertete Ausschreibung zeigt ihr Vertragsrisiko in Rot, Gelb oder Grün. Ohne vollständige Prüfung
+  gibt es kein Grün.
+- „Warum rot?“ in den Details nennt die gefundenen Themen, Ziffern und Grenzwerte, dazu fehlende Teile der Prüfung.
+- Neue Admin-Seite „Risiko-Ampel“: Risikostufen, Themen, die immer zählen, und Grenzwerte, mit Vorschau vor dem Speichern. Ansehen darf die
+  Regeln jeder, ändern nur der Admin.
+- Auswertungen hängen jetzt an ihrer Ausschreibung. Unterlagen lassen sich direkt aus den Details hochladen, die Tabelle zeigt laufende
+  Auswertungen, und die Details zeigen Zusammenfassung, kritische Ziffern und offene Bieterfragen.
+- Auf der Seite einer Auswertung stehen Ampel und Rückmeldungen der Abteilungen.
+
+**Geändert**
+- Der Management-Bericht zeigt immer den aktuellen Stand der Auswertung. Früher abgelegte Berichte bleiben unter ihrem Link lesbar.
+- „Verantwortlich“ steht nicht mehr in der Tabelle, sondern in den Details. Der Admin-Bereich hat Reiter.
+
+**Gut zu wissen**
+- Auswertungen aus 0.7.0 bekommen erst nach einem neuen Upload eine Ampel.
+- Die Themen und Grenzwerte sind Startwerte und noch nicht mit Legal abgestimmt.
+
 ## 0.7.0 (2026-12-23)
 
 **Neu**

@@ -36,7 +36,7 @@ STEERING_FILE = os.getenv("STEERING_FILE", "../charts/spotter-arc/steering.toml"
 # Datenordner und Adressen
 # Eigener Unterordner, getrennt von Ausschreibungen und Nutzern
 DATA_DIR = os.path.join(os.getenv("DATA_DIR", "./data"), "analyse")
-# Adresse dieser App für andere (Link zum Management-Bericht). Leer = Adresse, unter der die Oberfläche geöffnet ist
+# Adresse dieser App hinter einem Proxy, nur nötig, wenn er den Host ändert (Schutz vor fremden Webseiten, origin.py)
 PUBLIC_URL = os.getenv("PUBLIC_URL", "").rstrip("/")
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "50"))
 

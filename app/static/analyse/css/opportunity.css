@@ -24,6 +24,12 @@
 .bar { height: 6px; margin-top: var(--space-1); background: var(--line); border-radius: 3px; }
 .bar i { display: block; height: 100%; background: var(--primary); border-radius: 3px; }
 
+/* ---------- Ausschreibung und Risiko-Ampel ---------- */
+#tender { flex: none; padding: var(--space-3) 18px; font-size: var(--text-md); }
+#tender a { color: var(--link); }
+#risk-fact .sub { display: inline; font-weight: var(--weight-normal); }
+#risk-why { margin-bottom: var(--space-4); }
+
 /* ---------- Arbeitsliste ---------- */
 .op .tasks { padding: 0; list-style: none; }
 .op .task { display: grid; grid-template-columns: 20px minmax(0, 1fr) minmax(120px, 30%); gap: var(--space-1) var(--space-3); align-items: start; margin: 0; padding: var(--space-2) 0; border-bottom: var(--border-width) solid var(--line); }
@@ -48,5 +54,6 @@
   .topbar, .viewer, .jump { display: none !important; }
   .layout { display: block; padding: 0; }
   .panel { margin-bottom: var(--space-4); padding: 0; border: 0; box-shadow: none; backdrop-filter: none; }
+  .light::before { print-color-adjust: exact; }
   .task, .evidence { break-inside: avoid; }
 }

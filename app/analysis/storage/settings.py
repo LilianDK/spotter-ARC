@@ -1,5 +1,6 @@
 """Kriterien, RFx-Anatomie und Prompts. Ein leerer Text setzt jeweils auf den Standard aus defaults.py zurück."""
 from analysis import defaults
+from analysis.risk import Rules
 from analysis.storage.files import DATA, read_json, read_text, write_json, write_text
 
 CRITERIA_FILE = DATA / "criteria.txt"
@@ -7,6 +8,7 @@ ANATOMY_FILE = DATA / "anatomy.json"
 LEGAL_PROMPT_FILE = DATA / "legal_prompt.txt"
 REPORT_PROMPTS_FILE = DATA / "report_prompts.json"
 CHAT_PROMPT_FILE = DATA / "chat_prompt.txt"
+RISK_RULES_FILE = DATA / "risk_rules.json"
 OLD_LLM_FILE = DATA / "llm.json"
 
 
@@ -38,6 +40,15 @@ def save_anatomy(parts: list[dict]) -> None:
 
 def reset_anatomy() -> None:
     ANATOMY_FILE.unlink(missing_ok=True)
+
+
+# ---------- Risiko-Ampel ----------
+def load_risk_rules() -> Rules:
+    return Rules(**read_json(RISK_RULES_FILE, {}))
+
+
+def save_risk_rules(rules: Rules) -> None:
+    write_json(RISK_RULES_FILE, rules.model_dump(mode="json"))
 
 
 # ---------- Abgleich mit Legal-Kommentaren ----------

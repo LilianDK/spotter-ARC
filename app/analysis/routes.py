@@ -2,7 +2,7 @@
 from fastapi import APIRouter
 
 from analysis import config, extractor_client, steering, tracing
-from analysis.api import chat, legal, opportunities, processing, reports, settings
+from analysis.api import chat, legal, opportunities, processing, reports, risk, settings
 from analysis.llm import client as llm_client
 from analysis.llm import embeddings, reranker
 from auth import LOGIN_REQUIRED
@@ -25,5 +25,5 @@ async def chat_status() -> dict:
             "steering_problems": steering.values.problems}
 
 
-for module in (settings, processing, chat, legal, reports, opportunities):
+for module in (settings, processing, chat, legal, reports, opportunities, risk):
     router.include_router(module.router)
