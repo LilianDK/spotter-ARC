@@ -1,6 +1,6 @@
 """Daten aus probe-ARC einmalig übernehmen. Liest ein tar-Archiv von probe-ARCs Datenordner aus der Standardeingabe:
 
-  kubectl exec deploy/probe-arc-app -- tar -c -C /data . | kubectl exec -i deploy/spotter-arc -- python -m analysis.takeover
+  kubectl exec deploy/probe-arc-app -- tar -c -C /data . | kubectl exec -i deploy/spotter-arc-app -- python -m analysis.takeover
 
 Was es in spotter-ARC schon gibt, bleibt unverändert. Der Aufruf lässt sich deshalb gefahrlos wiederholen, probe-ARC wird nur gelesen.
 """

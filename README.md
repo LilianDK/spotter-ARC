@@ -50,8 +50,8 @@ Einmalig, sobald Version 0.8.0 läuft. Übernommen werden Prompts, Legal-Einwän
 bleibt unverändert, probe-ARC wird nur gelesen. Danach lassen sich die Auswertungen auf ihrer Seite einer Ausschreibung zuordnen.
 
 ```bash
-kubectl exec -n <namespace probe> deploy/probe-arc-app -- tar -c -C /data . \
-  | kubectl exec -i -n <namespace spotter> deploy/spotter-arc -- python -m analysis.takeover
+kubectl exec -n probe-arc deploy/probe-arc-app -- tar -c -C /data . \
+  | kubectl exec -i -n spotter-arc deploy/spotter-arc-app -- python -m analysis.takeover
 ```
 
 Eine Risiko-Ampel bekommen übernommene Auswertungen erst, wenn ihre Unterlagen neu ausgewertet werden.
