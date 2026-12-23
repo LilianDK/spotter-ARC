@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analyse · spotter-ARC</title>
+  <link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+  <script>
+    // Unterpfad-Betrieb (z. B. hinter einem Proxy unter /spotter): Alle Pfade in der App sind relativ.
+    // Ohne abschließenden Schrägstrich würden sie gegen den Elternpfad aufgelöst (/css/… statt /spotter/css/…).
+    if (!/\/$|\.html$/.test(location.pathname)) {
+      location.replace(location.pathname + "/" + location.search + location.hash);
+    }
+  </script>
+  <!-- Aussehen kommt aus der Übersicht (../css/theme.css), nur die Bausteine der Analyse stehen hier -->
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><a class="brand-name" href="../">spotter-ARC</a></div>
+  <nav class="nav" aria-label="Ansichten">
+    <a href="../">Ausschreibungen</a>
+    <a href="./" aria-current="page">Analyse</a>
+    <a href="../#admin">Admin</a>
+  </nav>
+  <span class="spacer"></span>
+  <button id="menu-toggle" class="ghost" type="button" aria-expanded="false" aria-controls="menu">☰ Gespeicherte Auswertungen <span id="menu-count" class="badge">0</span></button>
+  <div id="menu" class="menu" hidden></div>
+</header>
+<div class="moon" aria-hidden="true"><div class="globe"></div></div>
+
+<main class="layout">
+<div class="page-head">
+  <h1>Unterlagen analysieren</h1>
+  <p class="lead">Die Analyse liest Ausschreibungsunterlagen und beurteilt, ob sie eher einem RFI (Informationsanfrage) oder einem RFP
+    (Angebotsaufforderung) entsprechen. Danach zerlegt die Anwendung sie abschnittsweise in ihre RFx-Anatomie, zum Beispiel Hinweise zur
+    Teilnahme, Leistungsbeschreibung und Vertragsbedingungen. Zu jedem Teil entsteht ein Dokument mit Zusammenfassung und Deutung sowie ein Fragenkatalog
+    mit Bieterfragen zu unklaren Punkten, jeweils mit Verweis auf die Textstellen in den Unterlagen. Auf Wunsch
+    nimmt sie die Ausschreibung danach in die Übersicht auf. Die Auswertung übernimmt ein lokales Sprachmodell. Es kann Angaben übersehen oder falsch deuten,
+    deshalb sollten die Ergebnisse immer anhand der Quellen geprüft werden.</p>
+</div>
+<section class="work">
+
+  <div id="view-only" class="notice" hidden>Dieser Nutzer darf Auswertungen ansehen und Fragen dazu stellen, aber keine Unterlagen hochladen.</div>
+  <div id="health" class="notice">Status wird geprüft …</div>
+
+  <div class="acc panel">
+    <section class="acc-item" data-acc="criteria">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="criteria-box">
+        <span class="acc-caret">▸</span> Kriterien für RFI und RFP <span id="criteria-state" class="acc-meta label">Standard</span>
+      </button>
+      <div id="criteria-box" class="acc-body" hidden>
+        <p class="notice" data-access hidden>Nur Ansicht. Ändern darf nur der Admin.</p>
+        <p class="hint">Nach diesen Kriterien sucht die KI belegende Textstellen und stuft die Ausschreibung ein. Das Antwortformat ergänzt die App selbst. Änderungen gelten für alle Nutzer dieser Installation und ab der nächsten Auswertung.</p>
+        <textarea id="criteria-text" data-prompt class="input mono prompt-text" rows="14" spellcheck="false" aria-label="Kriterien für RFI und RFP"></textarea>
+        <div id="criteria-msg" class="msg"></div>
+        <div class="panel-foot">
+          <button id="criteria-reset" data-admin class="ghost" type="button">Auf Standard zurücksetzen</button>
+          <span class="spacer"></span>
+          <button id="criteria-cancel" data-close class="ghost" type="button">Abbrechen</button>
+          <button id="criteria-save" data-admin class="primary" type="button">Speichern</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="acc-item" data-acc="anatomy">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="anatomy-box">
+        <span class="acc-caret">▸</span> RFx-Anatomie und Prompts <span id="anatomy-count" class="badge">0</span>
+      </button>
+      <div id="anatomy-box" class="acc-body" hidden>
+        <p class="notice" data-access hidden>Nur Ansicht. Ändern darf nur der Admin.</p>
+        <p class="hint">Jeder Teil wird zu einem Ordner mit eigenem Dokument. „Was gehört hinein“ steuert, welche Absätze der KI zugeordnet werden. Der Prompt bestimmt, wie sie den Teil zusammenfasst und deutet, der zweite, worauf sie beim Formulieren der Bieterfragen achtet. Mit einem Prüf-Prompt sucht sie zusätzlich ungünstige Ziffern, voreingestellt bei den Vertragsbedingungen. Quellenangaben und Antwortformat ergänzt die App selbst. Nach einer Prompt-Änderung lässt sich rechts unter „Anatomie“ der einzelne Teil neu erstellen.</p>
+        <div id="anatomy-list"></div>
+        <button id="anatomy-add" data-admin class="secondary" type="button">+ Teil hinzufügen</button>
+        <div id="anatomy-msg" class="msg"></div>
+        <div class="panel-foot">
+          <button id="anatomy-reset" data-admin class="ghost" type="button">Auf Standard zurücksetzen</button>
+          <span class="spacer"></span>
+          <button id="anatomy-cancel" data-close class="ghost" type="button">Abbrechen</button>
+          <button id="anatomy-save" data-admin class="primary" type="button">Speichern</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="acc-item" data-acc="legal">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="legal-box">
+        <span class="acc-caret">▸</span> Frühere Legal-Kommentare <span id="legal-count" class="badge">0</span>
+      </button>
+      <div id="legal-box" class="acc-body" hidden>
+        <p class="hint">Laden Sie Kommentare aus früheren Vertragsprüfungen hoch, am besten als PDF. Gelesen werden der Text und die Kommentare im PDF. Die KI sammelt daraus die Einwände je Organisation und sagt bei neuen Verträgen vorher, bei welchen Ziffern Legal Einspruch erhebt. Gespeichert werden nur die Einwände mit Zitat, nicht die Dateien. Sie sind für alle Nutzer dieser Installation sichtbar.</p>
+        <div class="form-grid">
+          <label for="legal-org">Organisation</label>
+          <div class="with-button">
+            <input id="legal-org" class="input" list="legal-names" maxlength="100" placeholder="z. B. Name der Rechtsabteilung oder des Auftraggebers">
+            <datalist id="legal-names"></datalist>
+            <button id="legal-pick" data-edit class="secondary" type="button">Kommentare hochladen</button>
+            <input id="legal-file" type="file" accept=".pdf,.docx,.xlsx,.txt,.md,.csv" multiple hidden>
+          </div>
+          <label for="legal-scope">Abgleich mit</label>
+          <select id="legal-scope" class="input"></select>
+        </div>
+        <div id="legal-msg" class="msg"></div>
+        <div id="legal-list"></div>
+        <p class="notice" data-access hidden>Nur Ansicht. Ändern darf nur der Admin.</p>
+        <label class="label" for="legal-prompt">Prompt für den Abgleich</label>
+        <textarea id="legal-prompt" data-prompt class="input mono prompt-text" rows="9" spellcheck="false"></textarea>
+        <div id="legal-prompt-msg" class="msg"></div>
+        <div class="panel-foot">
+          <button id="legal-reset" data-admin class="ghost" type="button">Prompt zurücksetzen</button>
+          <span class="spacer"></span>
+          <button id="legal-cancel" data-close class="ghost" type="button">Abbrechen</button>
+          <button id="legal-save" data-admin class="primary" type="button">Prompt speichern</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="acc-item" data-acc="chat">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="chat-box">
+        <span class="acc-caret">▸</span> Chat mit den Unterlagen <span id="chat-prompt-state" class="acc-meta label">Standard</span>
+      </button>
+      <div id="chat-box" class="acc-body" hidden>
+        <p class="notice" data-access hidden>Nur Ansicht. Ändern darf nur der Admin.</p>
+        <p class="hint">Mit diesem System-Prompt beantwortet die KI Fragen im Reiter „Chat“. Quellenangaben, Antwortformat und die Regel, nur aus den Unterlagen zu antworten, ergänzt die App selbst. Änderungen gelten für alle Nutzer dieser Installation und ab der nächsten Frage.</p>
+        <textarea id="chat-prompt-text" data-prompt class="input mono prompt-text" rows="8" spellcheck="false" aria-label="System-Prompt für den Chat"></textarea>
+        <div id="chat-prompt-msg" class="msg"></div>
+        <div class="panel-foot">
+          <button id="chat-prompt-reset" data-admin class="ghost" type="button">Auf Standard zurücksetzen</button>
+          <span class="spacer"></span>
+          <button id="chat-prompt-cancel" data-close class="ghost" type="button">Abbrechen</button>
+          <button id="chat-prompt-save" data-admin class="primary" type="button">Speichern</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="acc-item" data-acc="report">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="report-box">
+        <span class="acc-caret">▸</span> Management-Bericht
+      </button>
+      <div id="report-box" class="acc-body" hidden>
+        <p class="notice" data-access hidden>Nur Ansicht. Ändern darf nur der Admin.</p>
+        <p class="hint">Der Bericht hat zwei Seiten zum Umblättern: die inhaltliche und die vertragliche Analyse. Jeder Bestandteil hat seinen eigenen Prompt. Ein leeres Feld stellt den Standard wieder her. Nach einer Änderung lässt sich der Bericht rechts unter „Überblick“ neu erstellen.</p>
+        <div id="report-list"></div>
+        <div id="report-msg" class="msg"></div>
+        <div class="panel-foot">
+          <button id="report-reset" data-admin class="ghost" type="button">Alle zurücksetzen</button>
+          <span class="spacer"></span>
+          <button id="report-cancel" data-close class="ghost" type="button">Abbrechen</button>
+          <button id="report-save" data-admin class="primary" type="button">Speichern</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="acc-item" data-acc="upload" data-edit>
+      <button class="acc-head" type="button" aria-expanded="true" aria-controls="upload-box">
+        <span class="acc-caret">▸</span> Unterlagen hochladen
+      </button>
+      <div id="upload-box" class="acc-body">
+        <label id="drop" class="drop">
+          <input id="file-input" type="file" accept=".pdf,.docx,.xlsx,.txt,.md,.csv,.zip" multiple hidden>
+          <strong>Unterlagen oder ZIP hochladen</strong>
+          <span>Dateien hierher ziehen oder klicken: PDF, Word (.docx), Excel (.xlsx), Text oder ZIP. Jedes ZIP-Archiv gilt als eine Ausschreibung. Einzelne Dateien, die Sie zusammen auswählen, gehören ebenfalls zu einer Ausschreibung.</span>
+        </label>
+        <p id="upload-msg" class="upload-msg" hidden></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="panel">
+    <div class="results-head">
+      <div class="count"><strong id="tender-count">0</strong> <span id="tender-word">Ausschreibungen</span></div>
+      <span class="spacer"></span>
+      <button id="clear" class="secondary" type="button">Leeren</button>
+    </div>
+    <div id="table-wrap" class="table-wrap">
+      <table class="results">
+        <thead><tr><th>ID</th><th>Ausschreibung</th><th>Einstufung</th><th>Textstellen</th><th>Status</th></tr></thead>
+        <tbody id="res-rows"></tbody>
+      </table>
+    </div>
+    <p id="empty" class="hint">Noch keine Ausschreibung ausgewertet. Diese Liste gilt nur bis zum Neuladen der Seite. Fertige Auswertungen bleiben oben unter „Gespeicherte Auswertungen“.</p>
+  </div>
+</section>
+
+<!-- Ansicht rechts: Einstufung, Anatomie, Dokument -->
+<aside class="viewer" aria-label="Auswertung">
+  <div class="viewer-head">
+    <span class="label">Ausschreibung</span>
+    <span id="viewer-title" class="viewer-title">–</span>
+    <span id="viewer-id" class="mono viewer-id"></span>
+  </div>
+  <div id="viewer-empty" class="viewer-empty">
+    <strong>Keine Auswertung</strong>
+    <span>Laden Sie Unterlagen hoch oder klicken Sie in der Tabelle auf eine Ausschreibung.</span>
+  </div>
+  <div id="tabs" class="tabs" role="tablist" hidden>
+    <button class="tab" type="button" role="tab" data-tab="overview">Überblick</button>
+    <button class="tab" type="button" role="tab" data-tab="verdict">Einstufung</button>
+    <button class="tab" type="button" role="tab" data-tab="anatomy">Anatomie</button>
+    <button class="tab" type="button" role="tab" data-tab="doc">Dokument</button>
+    <button class="tab" type="button" role="tab" data-tab="chat">Chat</button>
+  </div>
+  <div id="pane-overview" class="pane" role="tabpanel" hidden></div>
+  <div id="pane-verdict" class="pane" role="tabpanel" hidden></div>
+  <div id="pane-anatomy" class="pane" role="tabpanel" hidden></div>
+  <div id="pane-doc" class="pane doc" role="tabpanel" hidden></div>
+  <div id="pane-chat" class="pane chat" role="tabpanel" hidden></div>
+</aside>
+</main>
+
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

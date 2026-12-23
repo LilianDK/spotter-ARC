@@ -1,13 +1,9 @@
-import sys
-from pathlib import Path
-
 import pytest
 from fastapi.testclient import TestClient
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "app"))
-import auth  # noqa: E402
-import main  # noqa: E402
-import store  # noqa: E402
+import auth
+import main
+import store
 
 PASSWORD = "nur-fuer-tests"
 

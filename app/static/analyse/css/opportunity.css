@@ -1,0 +1,52 @@
+/* Eigene Seite eines Opportunity Files (opportunity.html). Werte kommen aus ../css/theme.css. */
+
+/* Chat steht neben dem Kopf, damit sein Eingabefeld ohne Scrollen sichtbar ist */
+@media (min-width: 1101px) {
+  #head { grid-column: 1; }
+  #side { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+.facts { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-7); margin: 0 0 var(--space-3); }
+.facts dd { margin: 0; font-weight: var(--weight-bold); }
+.page-head details { margin-top: var(--space-3); }
+.page-head summary { cursor: pointer; }
+
+.jump { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--text-md); }
+.jump a { color: var(--link); }
+
+.op { scroll-margin-top: calc(var(--topbar-height) + var(--space-3)); font-size: var(--text-md); }
+.op h2 { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-3); font-size: 1.15rem; color: var(--heading); }
+.op > .label { display: block; margin: var(--space-4) 0 var(--space-2); }
+.op h2 + .label { margin-top: 0; }
+.op ul { margin: 0; padding-left: var(--space-4); }
+.op li { margin-bottom: var(--space-2); overflow-wrap: anywhere; }
+.op div.evidence:hover { background: var(--surface); }
+.bar { height: 6px; margin-top: var(--space-1); background: var(--line); border-radius: 3px; }
+.bar i { display: block; height: 100%; background: var(--primary); border-radius: 3px; }
+
+/* ---------- Arbeitsliste ---------- */
+.op .tasks { padding: 0; list-style: none; }
+.op .task { display: grid; grid-template-columns: 20px minmax(0, 1fr) minmax(120px, 30%); gap: var(--space-1) var(--space-3); align-items: start; margin: 0; padding: var(--space-2) 0; border-bottom: var(--border-width) solid var(--line); }
+.task input[type="checkbox"] { width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--primary); }
+.task:has(input:checked) .task-text { color: var(--muted); }
+.task-msg { grid-column: 2 / -1; font-size: var(--text-sm); }
+.task-msg:empty { display: none; }
+
+/* ---------- Textstelle rechts ---------- */
+.source-text { margin: 0 0 var(--space-3); padding-left: var(--space-3); border-left: var(--accent-bar) solid transparent; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
+.source-text.hit { border-left-color: var(--hit); color: var(--text); }
+
+@media (max-width: 640px) {
+  .op .task { grid-template-columns: 20px minmax(0, 1fr); }
+  .op .task > .input { grid-column: 2; }
+}
+@media print {
+  :root { color-scheme: light; --text: #000; --heading: #000; --muted: #444; --link: #000; --line: #bbb; --surface: none; --field: none; }
+  body { background: none; }
+  html::before, body::before, body::after, .panel::before, .panel::after, .moon { display: none !important; }
+  .panel { filter: none; }
+  .topbar, .viewer, .jump { display: none !important; }
+  .layout { display: block; padding: 0; }
+  .panel { margin-bottom: var(--space-4); padding: 0; border: 0; box-shadow: none; backdrop-filter: none; }
+  .task, .evidence { break-inside: avoid; }
+}
