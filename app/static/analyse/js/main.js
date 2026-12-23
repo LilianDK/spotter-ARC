@@ -21,7 +21,7 @@ initAnatomy();
 initLegal();
 initChatPrompt();
 initReportPrompts();
-initUpload();
+await initUpload();
 $("view-only").hidden = state.editor;
 initResults();
 initViewer();

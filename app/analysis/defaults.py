@@ -48,9 +48,7 @@ PARTS = [
                       "- unbegrenzte oder sehr hohe Haftung, Freistellungen, Garantien, verlängerte Gewährleistung\n"
                       "- einseitige Kündigungs-, Änderungs- oder Weisungsrechte des Auftraggebers\n"
                       "- lange Zahlungsziele, Einbehalte, feste Preise ohne Anpassung, Abnahme nach freiem Ermessen\n"
-                      "- weitreichende Übertragung von Nutzungsrechten, Prüfrechte, Verbot von Unterauftragnehmern\n"
-                      "Hoch: kann das Projekt wirtschaftlich gefährden oder ein Angebot ausschließen. Mittel: sollte verhandelt oder "
-                      "geklärt werden. Niedrig: ungünstig, aber üblich."},
+                      "- weitreichende Übertragung von Nutzungsrechten, Prüfrechte, Verbot von Unterauftragnehmern"},
     {"id": "preise", "name": "Preise und Vergütung",
      "description": "Preisblatt, Preismodell, Budget, Zahlungsbedingungen, Preisanpassung, Kostenübernahme",
      "prompt": "Fasse zusammen, welche Preisangaben in welcher Form verlangt werden, sowie Budget, Zahlungsbedingungen und "

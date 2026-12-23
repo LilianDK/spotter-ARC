@@ -46,7 +46,7 @@ export function rewritePart(t, id) {
 }
 
 async function run(t) {
-  Object.assign(t, { result: null, overview: null, analysis: null, details: null, parts: [], passages: [], error: null, warnings: [...t.skipped], rejected: 0, readable: false, indexed: false });
+  Object.assign(t, { result: null, overview: null, analysis: null, details: null, gaps: t.skipped.map((x) => `Nicht gelesen: ${x}`), reviewedAt: null, parts: [], passages: [], error: null, warnings: [...t.skipped], rejected: 0, readable: false, indexed: false });
   const packets = await readDocuments(t);
   if (!packets.length) throw new Error("Aus keinem Dokument konnte Text gelesen werden.");
   await indexDocuments(t);
@@ -66,7 +66,7 @@ async function readDocuments(t) {
     progress(t, `Text auslesen ${i + 1}/${t.docs.length}`);
     d.blocks = [];
     const r = await attempt(t, d.name, () => api.extract(d.file));
-    if (!r) continue;
+    if (!r) { t.gaps.push(`Nicht gelesen: ${d.name}`); continue; }
     t.chunkChars = r.chunk_chars;
     for (const blocks of r.chunks) {
       const first = t.passages.length + 1;
@@ -128,6 +128,7 @@ async function assignPassages(t, packets, parts) {
   for (const [i, p] of packets.entries()) {
     progress(t, `Abschnitte zuordnen ${i + 1}/${packets.length}`);
     const r = await attempt(t, `${p.name}, Zuordnung, Textpaket ${i + 1}`, () => api.assign(p.name, p.blocks, parts));
+    if (!r) t.gaps.push(`${p.name}: Abschnitte nicht zugeordnet`);
     r?.parts.forEach((ids, k) => t.parts.forEach((x) => { if (ids.includes(x.id)) x.passages.push(p.passages[k]); }));
   }
   const used = new Set(t.parts.flatMap((x) => x.passages));

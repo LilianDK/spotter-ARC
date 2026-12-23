@@ -16,6 +16,8 @@ import store
 from analysis import config
 from analysis.archive import files_from_zip
 from analysis.llm import client as llm_client
+from analysis.storage.files import write_text
+from analysis.storage.reports import REPORT_DIR
 from analysis.passages import blocks, chunk, locate
 
 client = TestClient(main.app)
@@ -170,14 +172,12 @@ def test_report_escapes_text_and_lists_used_sources():
     assert "http://" not in html and "https://" not in html
 
 
-def test_saved_report_is_reachable_only_by_its_id(monkeypatch):
-    r = client.post("/api/analyse/reports", json=report_body()).json()
-    page = client.get(f"{API}/{r['path']}")
-    assert page.status_code == 200 and "default-src 'none'" in page.headers["content-security-policy"] and r["url"] is None
+def test_old_report_links_keep_working():
+    write_text(REPORT_DIR / f"{'a' * 32}.html", "<h1>Alt</h1>")
+    page = client.get(f"{API}/berichte/{'a' * 32}.html")
+    assert page.status_code == 200 and "default-src 'none'" in page.headers["content-security-policy"]
     assert client.get(API + "/berichte/" + "0" * 32 + ".html").status_code == 404
     assert client.get(API + "/berichte/..%2Fllm.html").status_code == 404
-    monkeypatch.setattr(config, "PUBLIC_URL", "http://probe")
-    assert client.post("/api/analyse/reports", json=report_body()).json()["url"].startswith("http://probe/api/analyse/berichte/")
 
 
 def test_opportunity_file_is_kept_with_its_progress():
@@ -265,8 +265,8 @@ def test_nothing_works_without_login():
 
 
 @pytest.mark.parametrize("user, forbidden", [
-    ("test-sehen", {"/criteria", "/anatomy", "/tender", "/signals", "/opportunities", "/reports", "/legal/documents"}),
-    ("test-anlegen", {"/criteria", "/anatomy", "/legal/prompt", "/chat/prompt", "/report/prompts"}),
+    ("test-sehen", {"/criteria", "/anatomy", "/tender", "/signals", "/opportunities", "/legal/documents", "/risk/rules", "/risk/preview", "/tender/tender_id/analysis"}),
+    ("test-anlegen", {"/criteria", "/anatomy", "/legal/prompt", "/chat/prompt", "/report/prompts", "/risk/rules"}),
 ])
 def test_rights_follow_the_user(user, forbidden):
     headers = {"X-Test-User": user}
@@ -275,7 +275,7 @@ def test_rights_follow_the_user(user, forbidden):
     assert forbidden <= denied
     assert not {"/chat/search", "/chat/answer", "/report"} & denied   # ansehen und fragen darf jeder
     if user == "test-anlegen":
-        assert not {"/tender", "/signals", "/opportunities", "/reports"} & denied
+        assert not {"/tender", "/signals", "/opportunities", "/tender/tender_id/analysis"} & denied
     # Löschen darf nur der Admin
     assert {"/opportunities/opportunity_id", "/legal/documents/document_id"} <= {
         path.removeprefix(API) for method, path in calls() if method == "DELETE"
@@ -327,13 +327,13 @@ def test_icons_and_styles_are_served_with_relative_paths():
 
 
 def test_every_script_import_is_served():
-    root = Path(main.__file__).parent / "static" / "analyse"
-    scripts = list((root / "js").rglob("*.js"))
+    root = Path(main.__file__).parent / "static"
+    scripts = list(root.rglob("*.js"))
     imports = [(f, x) for f in scripts for x in re.findall(r'^import .*? from "([^"]+)"', f.read_text(encoding="utf-8"), re.M)]
     assert len(imports) > len(scripts)
     for file, target in imports:
         path = (file.parent / target).resolve().relative_to(root.resolve())
-        assert client.get(f"/analyse/{path.as_posix()}").status_code == 200, f"{file.name} lädt {target}"
+        assert client.get(f"/{path.as_posix()}").status_code == 200, f"{file.name} lädt {target}"
 
 
 def test_old_llm_file_is_removed_on_start():
@@ -405,5 +405,5 @@ def test_foreign_links_can_still_open_pages():
 
 
 def test_json_without_content_type_is_rejected():
-    r = client.post("/api/analyse/reports", content=b'{"title": "Fremd"}')
+    r = client.post("/api/analyse/opportunities", content=b'{"title": "Fremd"}')
     assert r.status_code == 422

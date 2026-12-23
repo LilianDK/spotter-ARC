@@ -1,12 +1,11 @@
-"""Management-Bericht: Prompts, Analysen, Vorschau und abgelegte Berichte."""
+"""Management-Bericht: Prompts, Analysen, Vorschau und früher abgelegte Berichte."""
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import Field
 
-from analysis import config
-from analysis.api.common import dump, run_llm
+from analysis.api.common import REPORT_HEADERS, dump, run_llm
 from analysis.defaults import REPORT_SECTIONS
 from analysis.llm import report
 from analysis.models import AnalysisRequest, CondenseRequest, ReportRequest
@@ -54,18 +53,10 @@ def preview(body: ReportRequest):
     return HTMLResponse(render(body))
 
 
-@router.post("/reports", status_code=201, dependencies=EDITORS)
-def save(body: ReportRequest):
-    """Bericht ablegen, damit die Ausschreibung darauf verlinken kann. Die Oberfläche ruft das erst nach OK auf."""
-    path = f"berichte/{reports.save_report(render(body))}.html"
-    return {"path": path, "url": f"{config.PUBLIC_URL}/api/analyse/{path}" if config.PUBLIC_URL else None}
-
-
 @router.get("/berichte/{report_id}.html")
 def get_report(report_id: str):
+    """Bis Version 0.7.0 und in probe-ARC abgelegte Berichte, damit alte Links weiter funktionieren."""
     file = reports.find_report(report_id)
     if file is None:
         raise HTTPException(404, "Diesen Bericht gibt es nicht.")
-    return FileResponse(file, media_type="text/html", headers={
-        "Content-Security-Policy": "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'",
-        "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex"})
+    return FileResponse(file, media_type="text/html", headers=REPORT_HEADERS)

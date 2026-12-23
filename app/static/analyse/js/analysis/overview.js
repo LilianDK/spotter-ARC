@@ -14,7 +14,8 @@ export async function summarize(t) {
     start.push(p);
   }
   t.overview = await attempt(t, "Zusammenfassung", () => api.overview(t.name, verdictOf(t), t.parts.flatMap((p) => p.summary), start));
-  if (t.overview && !t.spotter) t.entry = suggestEntry(t);
+  // Nach dem Anlegen bleiben die geprüften Angaben. Bei einer vorhandenen Ausschreibung zählt deren Titel
+  if (t.overview && !t.created) t.entry = { ...suggestEntry(t), ...(t.tender && { title: t.tender.title }) };
 }
 
 /** Vorschlag aus der Auswertung, in der Oberfläche änderbar. Feldnamen wie bei den Ausschreibungen. */

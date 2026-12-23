@@ -12,7 +12,7 @@ export async function loadAccess() {
   const [me] = users;
   const chosen = me.right === "admin" ? settings.get("test-user", me.id) : me.id;
   const user = users.find((u) => u.id === chosen) || me;
-  Object.assign(state, { userId: user.id, admin: user.right === "admin", editor: ["admin", "anlegen"].includes(user.right) });
+  Object.assign(state, { userId: user.id, department: user.department, admin: user.right === "admin", editor: ["admin", "anlegen"].includes(user.right) });
   document.body.classList.toggle("prompts-locked", !state.admin);
   document.body.classList.toggle("view-only", !state.editor);
   document.querySelectorAll("[data-prompt]").forEach((el) => { el.readOnly = !state.admin; });

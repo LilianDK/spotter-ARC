@@ -28,7 +28,7 @@ export function headHtml(t, savedAt) {
     ["Volumen", t.volume_eur == null ? "nicht genannt" : `${t.volume_eur.toLocaleString("de-DE")} €`],
     ["Stand", date(savedAt)],
   ];
-  return `<h1>${esc(t.title)}</h1><dl class="facts">${facts.map(([k, v]) => `<div><dt class="label">${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+  return `<h1>${esc(t.title)}</h1><dl class="facts">${facts.map(([k, v]) => `<div><dt class="label">${k}</dt><dd>${esc(v)}</dd></div>`).join("")}<div><dt class="label">Vertragsrisiko</dt><dd id="risk-fact"></dd></div></dl>
     <p class="lead">Arbeitsgrundlage für das Angebot. Von einem lokalen Sprachmodell erstellt, es kann Anforderungen übersehen oder falsch deuten. Vor der Abgabe anhand der Unterlagen prüfen.</p>
     ${t.warnings.length ? `<details class="notice warn"><summary>${count(t.warnings.length, "Hinweis", "Hinweise")} zur Auswertung, Angaben können fehlen</summary><ul>${t.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}`;
 }
@@ -78,9 +78,10 @@ function tasks(t, titles, progress) {
 const riskHtml = (t, c) => `<div class="evidence risk-${c.risk}"><span class="risk">Risiko ${c.risk}</span> <strong>${esc([c.clause, c.topic].filter(Boolean).join(" · "))}</strong>
   ${c.quote ? `<q>${esc(c.quote)}</q>` : ""}<span class="finding">${esc(c.issue)} ${refs(t, c)}</span>
   ${c.measure ? `<span class="finding"><strong>Handlungsmöglichkeit:</strong> ${esc(c.measure)}</span>` : ""}
+  ${(c.topics || []).length ? `<span class="finding"><strong>Thema der Risiko-Ampel:</strong> ${esc(c.topics.join(", "))}</span>` : ""}
   ${c.legal ? '<span class="finding">Legal hat Vergleichbares schon beanstandet.</span>' : ""}</div>`;
 
-const contract = (t, titles) => (t.clauses.length ? t.clauses.map((c) => riskHtml(t, c)).join("") : hint("Keine ungünstigen Ziffern gefunden. Das ersetzt keine eigene Durchsicht."))
+const contract = (t, titles) => '<div id="risk-why"></div>' + (t.clauses.length ? t.clauses.map((c) => riskHtml(t, c)).join("") : hint("Keine ungünstigen Ziffern gefunden. Das ersetzt keine eigene Durchsicht."))
   + TERMS.map((key) => label(titles[key]) + list(t, condensed(t, key))).join("");
 
 function questions(t, titles, progress) {

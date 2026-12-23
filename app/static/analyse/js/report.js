@@ -1,4 +1,4 @@
-// Management-Bericht einer Ausschreibung: Daten zusammenstellen, öffnen und ablegen
+// Management-Bericht einer Ausschreibung: Daten zusammenstellen und öffnen
 import { api } from "./api.js";
 import { clauses } from "./clauses.js";
 
@@ -24,10 +24,4 @@ export async function openReport(t) {
     if (tab && tab.location.href === "about:blank") tab.close();
     throw err;
   }
-}
-
-/** Bericht auf dem Server ablegen und seine Adresse liefern. */
-export async function publishReport(t) {
-  const { path, url } = await api.saveReport(reportData(t));
-  return url || new URL(`../api/analyse/${path}`, document.baseURI).href;
 }

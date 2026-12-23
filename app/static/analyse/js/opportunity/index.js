@@ -6,6 +6,7 @@ import { initMenu } from "../menu.js";
 import { mountChat } from "../chat.js";
 import { label, place } from "../viewer/html.js";
 import { headHtml, sectionsHtml } from "./sections.js";
+import { initTender } from "./tender.js";
 import { initProgress } from "./progress.js";
 
 const CONTEXT = 2;   // so viele Absätze vor und nach der Textstelle
@@ -47,6 +48,7 @@ async function start() {
   $("sections").innerHTML = sectionsHtml(t, file.titles, file.progress);
   $("side").hidden = false;
   initProgress(id);
+  initTender(id);
   document.querySelector(".tabs").addEventListener("click", (e) => {
     const tab = e.target.closest("[data-side]");
     if (tab) openSide(tab.dataset.side);

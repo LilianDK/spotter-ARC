@@ -4,6 +4,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, File, HTTPException, Response, UploadFile
 
+import tenders
 from analysis.api.common import MAX_BYTES, dump, extract_chunks, read_upload, run_llm
 from analysis.archive import files_from_zip
 from analysis.export import build_archive
@@ -11,11 +12,10 @@ from analysis.llm import anatomy, classification, findings, questions
 from analysis.llm.overview import overview
 from analysis.models import (AssignRequest, ClassifyRequest, ExportRequest, MergeRequest, OverviewRequest, PartRequest, QuestionMergeRequest,
                              QuestionRequest, SignalRequest, TenderEntry)
-from analysis.storage import settings
+from analysis.storage import opportunities, settings
 from auth import EDITORS
 from models import Tender, TenderIn
 from store import TENDERS
-from tenders import create_tender
 
 router = APIRouter(dependencies=EDITORS)   # kostet Rechenzeit der KI oder legt etwas an
 
@@ -74,7 +74,8 @@ async def merge_part(body: MergeRequest):
 @router.post("/review")
 async def review(body: PartRequest):
     """Ziffern eines Anatomie-Teils kritisch prüfen, z. B. Pönalen und Haftung in den Vertragsbedingungen."""
-    found, rejected = await run_llm(findings.review(body.name, body.verdict, body.part.model_dump(), dump(body.passages)))
+    found, rejected = await run_llm(findings.review(body.name, body.verdict, body.part.model_dump(), dump(body.passages),
+                                                    settings.load_risk_rules()))
     return {"findings": found, "rejected": rejected}
 
 
@@ -101,7 +102,9 @@ def add_tender(body: TenderEntry) -> Tender:
     """Ausschreibung in die Übersicht aufnehmen. Die Oberfläche ruft das nur auf, wenn OK gedrückt wurde."""
     if any(t.title.casefold() == body.title.casefold() and not t.example for t in TENDERS.load()):
         raise HTTPException(409, "In der Übersicht gibt es schon eine Ausschreibung mit diesem Titel. Bitte dort prüfen oder den Titel ändern.")
-    return create_tender(TenderIn(**body.model_dump()))
+    if body.analysis_id and not opportunities.exists(body.analysis_id):
+        raise HTTPException(404, "Diese Auswertung gibt es nicht mehr.")
+    return tenders.add_tender(TenderIn(**body.model_dump(exclude={"analysis_id"})), body.analysis_id)
 
 
 @router.post("/export")

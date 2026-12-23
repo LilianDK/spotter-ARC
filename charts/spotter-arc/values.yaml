@@ -45,7 +45,7 @@ langfuse:
 # Optionales Secret mit LLM_API_KEY, EMBED_API_KEY, RERANK_API_KEY, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY.
 # Wird von Hand angelegt (README), weil das Repo öffentlich ist. Fehlt es, läuft die App ohne diese Werte.
 aiSecret: spotter-arc-ai
-# Adresse der App für den Link zum Management-Bericht. Leer = die Adresse, unter der die Oberfläche gerade geöffnet ist
+# Adresse der App von außen. Nur nötig, wenn ein Proxy davor den Host ändert und Uploads deshalb abgelehnt werden
 publicUrl: ""
 maxUploadMb: "50"
 # Ausschreibungen, Rückmeldungen, Nutzer, Prompts, Auswertungen und Berichte werden dauerhaft gespeichert.

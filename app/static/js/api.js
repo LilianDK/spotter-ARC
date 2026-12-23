@@ -40,5 +40,14 @@ export const api = {
   createUser: (u) => request("api/users", "POST", u),
   updateUser: (id, u) => request(`api/users/${encodeURIComponent(id)}`, "PUT", u),
   removeUser: (id) => request(`api/users/${encodeURIComponent(id)}`, "DELETE"),
+  // Ampeln und laufende Auswertungen, Namen wie in state.js
+  overviewState: async () => {
+    const { lights, running, rules_changed: rulesChanged } = await request("api/analyse/risk/lights");
+    return { lights, running, rulesChanged };
+  },
+  brief: (id) => request(`api/analyse/opportunities/${encodeURIComponent(id)}/brief`),
+  riskRules: () => request("api/analyse/risk/rules"),
+  saveRiskRules: (rules) => request("api/analyse/risk/rules", "PUT", rules),
+  previewRisk: (rules) => request("api/analyse/risk/preview", "POST", rules),
   removeExamples: () => request("api/examples", "DELETE"),
 };

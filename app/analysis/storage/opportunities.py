@@ -6,6 +6,7 @@ from pathlib import Path
 from threading import Lock
 from uuid import uuid4
 
+from analysis.risk import risk_source
 from analysis.storage.files import DATA, read_json, write_json
 
 OPPORTUNITY_DIR = DATA / "opportunities"
@@ -15,6 +16,10 @@ _lock = Lock()   # Bearbeitungsstände werden gelesen, geändert und zurückgesc
 def _folder(opportunity_id: str) -> Path | None:
     folder = OPPORTUNITY_DIR / opportunity_id
     return folder if re.fullmatch(r"[0-9a-f]{32}", opportunity_id) and folder.is_dir() else None
+
+
+def exists(opportunity_id: str) -> bool:
+    return _folder(opportunity_id) is not None
 
 
 def create(data: dict, summary: dict) -> str:
@@ -48,7 +53,13 @@ def load(opportunity_id: str) -> dict | None:
 def listing() -> list[dict]:
     """Kurzfassungen, zuletzt gespeicherte zuerst."""
     files = OPPORTUNITY_DIR.glob("*/summary.json")
-    return sorted(({"id": f.parent.name, **read_json(f, {})} for f in files), key=lambda x: x["saved_at"], reverse=True)
+    return sorted((_short(f) for f in files), key=lambda x: x["saved_at"], reverse=True)
+
+
+def _short(file: Path) -> dict:
+    summary = {"id": file.parent.name, **read_json(file, {})}
+    # Vor Version 0.8.0 fehlen die Angaben für die Risiko-Ampel in der Kurzfassung
+    return summary if "risk" in summary else {**summary, "risk": risk_source(read_json(file.parent / "data.json", {}))}
 
 
 def set_progress(opportunity_id: str, entry: dict) -> bool:

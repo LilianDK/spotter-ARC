@@ -1,9 +1,10 @@
 // Detailansicht rechts: ansehen, bearbeiten, anlegen, löschen
-import { $, confirmed, disarm, optionsHtml, showError } from "./dom.js";
+import { $, confirmed, disarm, esc, optionsHtml, showError } from "./dom.js";
+import { renderAnalysis } from "./analysis.js";
 import { api } from "./api.js";
 import { readCustomInputs, renderCustomInputs } from "./custom-fields.js";
-import { todayIso } from "./format.js";
-import { canEdit, isAdmin, PHASE_HELP, PHASES, state, STATUS, withItem, withoutId } from "./state.js";
+import { showDate, todayIso } from "./format.js";
+import { canEdit, isAdmin, lightOf, PHASE_HELP, PHASES, state, STATUS, withItem, withoutId } from "./state.js";
 import { renderTable } from "./table.js";
 import { initVotes, renderVotes } from "./votes.js";
 
@@ -20,13 +21,18 @@ export function renderRights() {
   $("cancel").textContent = editable ? "Abbrechen" : "Schließen";
   $("delete").hidden = !isAdmin() || !state.selectedId;
   $("add").hidden = !editable;
+  $("upload").hidden = !editable;
   $("remove-examples").hidden = !isAdmin();
+  renderAnalysis();
 }
 
 /** Formular füllen und zeigen. Ohne id ist es ein neuer Eintrag. */
 function show(tender, heading) {
   state.selectedId = tender.id ?? null;
   INPUTS.forEach((name) => { form.elements[name].value = tender[name] ?? ""; });
+  $("detail-title").innerHTML = tender.id ? `<strong>${esc(tender.title)}</strong><span class="sub">${
+    esc([tender.client, tender.deadline && `Abgabe ${showDate(tender.deadline)}`].filter(Boolean).join(" · "))}</span>` : "";
+  $("edit").open = !tender.id || !lightOf(tender);   // mit Auswertung steht das Wichtigste schon oben
   showPhaseHelp();
   renderVotes();
   renderCustomInputs(tender.custom);

@@ -16,9 +16,13 @@ def list_tenders() -> list[Tender]:
 
 @router.post("/tenders", status_code=201, dependencies=INTAKE)
 def create_tender(data: TenderIn) -> Tender:
+    return add_tender(data)
+
+
+def add_tender(data: TenderIn, analysis_id: str | None = None) -> Tender:
     with LOCK:
         data.custom = checked_values(data.custom, {})
-        tender = Tender(id=new_id(), **data.model_dump())
+        tender = Tender(id=new_id(), analysis_id=analysis_id, **data.model_dump())
         TENDERS.save([*TENDERS.load(), tender])
         return tender
 
@@ -30,7 +34,7 @@ def update_tender(tender_id: str, data: TenderIn) -> Tender:
         i = TENDERS.index(tenders, tender_id)
         old = tenders[i]
         data.custom = checked_values(data.custom, old.custom)
-        tenders[i] = Tender(id=old.id, example=old.example, votes=old.votes, **data.model_dump())
+        tenders[i] = Tender(id=old.id, example=old.example, votes=old.votes, analysis_id=old.analysis_id, **data.model_dump())
         TENDERS.save(tenders)
         return tenders[i]
 

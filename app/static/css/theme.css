@@ -95,6 +95,8 @@
   --input: #0a2b4a;           /* ausgewählte Zeile */
   --field: #020a16;           /* Hintergrund von Eingabefeldern */
 
-  --warn: #ffd27a;            /* Warnungen */
+  --warn: #ffd27a;            /* Warnungen, Risiko mittel */
+  --risk: #ff7d7d;            /* Risiko hoch */
+  --good: #7fe3a8;            /* Risiko niedrig */
   --hit: #ffc46b;             /* Orange = Frist läuft bald ab */
 }

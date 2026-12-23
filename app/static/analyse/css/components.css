@@ -5,7 +5,6 @@
   --radius-md: 4px;
   --primary-hover: #c4f4ff;
   --drop-border: var(--line-strong); /* gestrichelter Rahmen des Upload-Felds */
-  --risk: #ff7d7d;                   /* hohes Risiko in der kritischen Prüfung */
   --hit-fill: rgba(255, 196, 107, 0.35);
   --viewer-width: 42%;
   --viewer-min-width: 380px;
@@ -210,9 +209,6 @@ button.ref:hover { text-decoration: underline; }
 .part-edit > label:first-child { margin-top: 0; margin-bottom: var(--space-1); color: var(--text); }
 
 /* ---------- Opportunity Files ---------- */
-a.button { display: inline-block; padding: var(--space-2) 14px; border-radius: var(--radius-sm); font-size: var(--text-md); font-weight: var(--weight-bold); text-decoration: none; }
-.pane a.button.primary { background: var(--primary); color: var(--on-primary); }
-.pane a.button.primary:hover { background: var(--primary-hover); }
 
 /* ---------- Menü mit allen Ausschreibungen in der Kopfzeile ---------- */
 .menu { position: absolute; top: calc(100% + var(--space-2)); right: var(--page-padding-x); width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - var(--topbar-height) - 32px); overflow-y: auto; padding: var(--space-4) var(--space-5); color: var(--text); background: var(--surface); border: var(--border-width) solid var(--line); border-radius: var(--radius-md); box-shadow: var(--panel-shadow); }

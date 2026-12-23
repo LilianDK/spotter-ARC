@@ -12,9 +12,21 @@ function setUploadMsg(html) { const el = $("upload-msg"); el.innerHTML = html; e
 
 function addTender(name, docs, skipped) {
   const t = newTender(name, docs, skipped);
+  if (state.target) {   // nur einmal, weitere Unterlagen gelten wieder als eigene Ausschreibung
+    const { id, title, analysisId } = state.target;
+    Object.assign(t, { name: title, tender: { id, title }, fileId: analysisId });
+    setTarget(null);
+  }
   state.tenders.push(t);
   if (!state.selectedId || state.tenders.length === 1) showTender(t);
   analyze(t);
+}
+
+/** Ausschreibung der Übersicht, zu der die nächsten Unterlagen gehören. */
+function setTarget(target) {
+  state.target = target;
+  $("target").hidden = !target;
+  $("target").textContent = target ? `Die nächsten Unterlagen gehören zu „${target.title}“.${target.analysisId ? " Sie ersetzen die bisherige Auswertung, Haken und Notizen bleiben." : ""}` : "";
 }
 
 async function handleFiles(fileList) {
@@ -42,7 +54,22 @@ async function handleFiles(fileList) {
   setUploadMsg(notes.join("<br>"));
 }
 
-export function initUpload() {
+/** Aus der Übersicht kommt die Kennung der Ausschreibung in der Adresse mit (?tender=…). */
+async function loadTarget() {
+  const id = new URLSearchParams(location.search).get("tender");
+  if (!id) return;
+  try {
+    const [tenders, { lights }] = await Promise.all([api.listTenders(), api.getLights()]);
+    const found = tenders.find((t) => t.id === id);
+    if (!found) throw new Error("Diese Ausschreibung gibt es nicht mehr. Unterlagen gelten als neue Ausschreibung.");
+    setTarget({ id, title: found.title, analysisId: found.analysis_id in lights ? found.analysis_id : null });
+  } catch (err) {
+    setUploadMsg(errorHtml(err.message));
+  }
+}
+
+export async function initUpload() {
+  await loadTarget();   // erst danach Dateien annehmen, sonst fehlt ihnen die Ausschreibung
   const drop = $("drop");
   ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));

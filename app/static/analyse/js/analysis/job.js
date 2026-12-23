@@ -1,4 +1,5 @@
 // Ablaufsteuerung: eine Auswertung nach der anderen, Fortschritt, Abbruch und Umgang mit Fehlern
+import { api } from "../api.js";
 import { changed, state } from "../state.js";
 
 let queue = Promise.resolve();
@@ -8,9 +9,15 @@ class Cancelled extends Error {}
 const gone = (t) => !state.tenders.includes(t);
 export function stopIfGone(t) { if (gone(t)) throw new Cancelled(); }
 
+/** Schritt für die Übersicht melden, leer = fertig. Scheitert das, läuft die Auswertung trotzdem weiter. */
+function tellOverview(t, step) {
+  if (t.tender) api.setRunning(t.tender.id, step).catch(() => {});
+}
+
 export function progress(t, text) {
   stopIfGone(t);
   t.progress = text;
+  tellOverview(t, text);
   changed();
 }
 
@@ -33,14 +40,17 @@ export function enqueue(t, job) {
   t.running = true;
   t.error = null;
   t.progress = "wartet";
+  tellOverview(t, t.progress);
   changed();
   queue = queue.then(async () => {
-    if (gone(t)) return;
+    if (gone(t)) { tellOverview(t, ""); return; }
     try {
       await job();
     } catch (err) {
       if (err instanceof Cancelled) return;
       t.error = err.message;
+    } finally {
+      tellOverview(t, "");
     }
     t.running = false;
     changed();

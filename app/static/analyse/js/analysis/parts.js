@@ -10,13 +10,13 @@ import { eachPortion, portions, split } from "./portions.js";
 const MAX_POINT_CHARS = 6000;   // so viele Zeichen frühere Einwände gehen je Anfrage an die KI
 
 // questions, findings und predictions bleiben null, wenn es sie nicht gibt oder sie nicht erstellt werden konnten
-const emptyResult = () => ({ summary: [], interpretation: [], questions: null, findings: null, reviewFailed: false, predictions: null, predictFailed: false, error: null });
+const emptyResult = () => ({ summary: [], interpretation: [], questions: null, findings: null, reviewFailed: false, reviewRejected: 0, predictions: null, predictFailed: false, error: null });
 
-export const newPart = (part) => ({ id: part.id, name: part.name, description: part.description, passages: [], ...emptyResult(), state: "wartet" });
+export const newPart = (part) => ({ id: part.id, name: part.name, description: part.description, reviewable: Boolean(part.review_prompt), passages: [], ...emptyResult(), state: "wartet" });
 
 /** Zusammenfassung und Deutung erstellen, lange Teile in Portionen. */
 export async function writeDocument(t, out, part) {
-  Object.assign(out, { name: part.name, ...emptyResult(), state: "läuft" });
+  Object.assign(out, { name: part.name, reviewable: Boolean(part.review_prompt), ...emptyResult(), state: "läuft" });
   changed();
   try {
     if (out.passages.length) Object.assign(out, await summarizePart(t, out, part));
@@ -44,6 +44,7 @@ async function summarizePart(t, out, part) {
 /** Ziffern kritisch prüfen, wenn der Teil einen Prüf-Prompt hat. */
 export async function review(t, out, part) {
   if (!part.review_prompt || !out.passages.length) return;
+  t.reviewedAt = new Date().toISOString();
   const found = [];
   const batches = portions(t, out.passages);
   const answered = await eachPortion(t, batches, {
@@ -52,11 +53,22 @@ export async function review(t, out, part) {
     call: (batch) => api.review(t.name, verdictOf(t), part, batch),
     onResult: (r) => {
       found.push(...r.findings);
+      out.reviewRejected += r.rejected;
       if (r.rejected) t.warnings.push(`${part.name}, kritische Prüfung: ${r.rejected} Befunde ohne nachweisbares Zitat verworfen.`);
     },
   });
   out.reviewFailed = answered < batches.length;
   if (answered) out.findings = found.sort(byRisk);
+}
+
+/** Was an der kritischen Prüfung fehlt, leer = vollständig. Nur eine vollständige Prüfung darf zu einer grünen Ampel führen. */
+export function reviewGaps(t) {
+  const checked = t.parts.filter((p) => p.reviewable && p.passages.length);
+  const parts = checked.flatMap((p) => [
+    ...(p.reviewFailed || !p.findings ? [`${p.name}: nicht vollständig geprüft`] : []),
+    ...(p.reviewRejected ? [`${p.name}: ${p.reviewRejected} ${p.reviewRejected === 1 ? "Befund" : "Befunde"} ohne nachweisbares Zitat verworfen`] : []),
+  ]);
+  return [...t.gaps, ...(checked.length ? parts : ["In den Unterlagen wurden keine Vertragsbedingungen gefunden"])];
 }
 
 /** Einsprüche von Legal vorhersagen, wenn der Teil einen Prüf-Prompt hat und es frühere Kommentare gibt. */
