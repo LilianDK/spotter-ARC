@@ -6,7 +6,7 @@
 image:
   repository: docker.io/schiggyldk/spotter-arc
   extractorRepository: docker.io/schiggyldk/spotter-arc-extractor
-  tag: sha-7725c87
+  tag: sha-a47a35d
 llm:
   baseUrl: http://ollama.ollama.svc.cluster.local:11434/v1
   model: gemma4

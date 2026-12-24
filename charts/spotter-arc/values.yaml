@@ -4,7 +4,7 @@ image:
   # Der CI-Workflow setzt Namen und Tag in values.yaml und values-prod.yaml.
   repository: docker.io/schiggyldk/spotter-arc
   extractorRepository: docker.io/schiggyldk/spotter-arc-extractor # liest Text aus PDF, Word und Excel
-  tag: sha-7725c87
+  tag: sha-a47a35d
   pullPolicy: IfNotPresent
 imagePullSecrets: []
 # Verbindung zur KI (OpenAI-kompatibel, z. B. Ollama oder vLLM im Cluster).
