@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
 </head>
-<body>
+<body class="no-login">
 <header class="topbar">
   <div class="brand">
     <span class="brand-name">spotter-ARC</span>
@@ -168,14 +168,14 @@
   <div id="users-panel" class="panel">
     <h2>Testnutzer</h2>
     <div class="table-wrap"><table>
-      <thead><tr><th scope="col">Name</th><th scope="col">Recht</th><th scope="col">Abteilung</th><th scope="col">Passwort</th><th scope="col"><span class="sr-only">Aktionen</span></th></tr></thead>
+      <thead><tr><th scope="col">Name</th><th scope="col">Recht</th><th scope="col">Abteilung</th><th scope="col" data-password>Passwort</th><th scope="col"><span class="sr-only">Aktionen</span></th></tr></thead>
       <tbody id="user-rows"></tbody>
     </table></div>
     <form id="user-form" class="inline-form" novalidate>
       <label>Name <input name="name" class="input" maxlength="60"></label>
       <label>Recht <select name="right" class="input"></select></label>
       <label>Abteilung <select name="department" class="input"></select></label>
-      <label>Passwort <input name="password" class="input" type="password" minlength="10" maxlength="200" autocomplete="new-password" placeholder="mindestens 10 Zeichen"></label>
+      <label data-password>Passwort <input name="password" class="input" type="password" minlength="10" maxlength="200" autocomplete="new-password" placeholder="mindestens 10 Zeichen"></label>
       <button class="primary" type="submit">Testnutzer anlegen</button>
     </form>
     <div id="user-msg" class="msg" role="status"></div>

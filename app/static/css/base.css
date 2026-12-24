@@ -3,6 +3,8 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* Ohne Anmeldung (LOGIN=false) sind Name, Abmelden und Passwörter überflüssig */
+.no-login :is(#account, [data-password]) { display: none; }
 
 html { font-size: var(--font-size-root); }
 body {

@@ -2,6 +2,9 @@
 
 Prototyp: Der Admin meldet sich mit ADMIN_PASSWORD an und vergibt den Testnutzern ihre Passwörter. Anmeldungen stehen nur im
 Arbeitsspeicher, nach einem Neustart melden sich alle neu an. Ohne gesetztes Passwort kommt niemand hinein.
+
+Mit LOGIN=false entfällt die Anmeldung: Jeder, der die Adresse erreicht, handelt als Admin und kann alles lesen, ändern und löschen.
+Ohne Angabe bleibt sie an, damit eine vergessene Einstellung die App nicht öffnet.
 """
 import hashlib
 import hmac
@@ -22,6 +25,10 @@ ADMIN = StoredUser(id="admin", name="Admin", right="admin")
 COOKIE = "spotter_session"
 SESSION_SECONDS = 12 * 3600
 MAX_FAILURES, FAILURE_WINDOW = 10, 300   # je Name: höchstens 10 Fehlversuche in 5 Minuten
+
+
+def login_enabled() -> bool:
+    return os.getenv("LOGIN", "true").strip().lower() != "false"
 
 
 # ---------- Passwörter ----------
@@ -114,7 +121,9 @@ def logout(request: Request, response: Response) -> None:
 
 # ---------- Rechte ----------
 def logged_in(request: Request) -> StoredUser:
-    """Wer wirklich angemeldet ist."""
+    """Wer wirklich angemeldet ist. Ohne Anmeldung ist das immer der Admin."""
+    if not login_enabled():
+        return ADMIN
     with _LOCK:
         session = _sessions.get(request.cookies.get(COOKIE, ""))
     if session and session.expires > time.monotonic():
@@ -153,7 +162,7 @@ def require_editor(user: CurrentUser) -> None:
 def require_intake(request: Request, authorization: Annotated[str, Header()] = "", x_test_user: Annotated[str | None, Header()] = None) -> None:
     """Ausschreibungen anlegen: Nutzer mit Recht oder ein anderes System mit INTAKE_TOKEN."""
     expected = os.getenv("INTAKE_TOKEN", "")
-    if authorization:
+    if authorization and login_enabled():
         if not expected or not hmac.compare_digest(authorization.encode(), f"Bearer {expected}".encode()):
             raise HTTPException(401, "Der Zugangsschlüssel stimmt nicht.")
         return

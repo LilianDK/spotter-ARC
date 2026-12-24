@@ -7,6 +7,8 @@ image:
   repository: docker.io/schiggyldk/spotter-arc
   extractorRepository: docker.io/schiggyldk/spotter-arc-extractor
   tag: sha-a47a35d
+auth:
+  login: false   # Prototyp ohne Anmeldung, true schaltet sie wieder ein
 llm:
   baseUrl: http://ollama.ollama.svc.cluster.local:11434/v1
   model: gemma4
