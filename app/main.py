@@ -57,7 +57,7 @@ def healthz():
 
 @app.get("/api/health")
 def health():
-    return {"app": "ok", "version": VERSION, "build": BUILD}
+    return {"app": "ok", "version": VERSION, "build": BUILD, "login": auth.login_enabled()}
 
 
 @app.middleware("http")
@@ -71,7 +71,7 @@ async def no_stale_static(request, call_next):
 
 @app.middleware("http")
 async def no_foreign_writes(request, call_next):
-    if request.url.path.startswith(routes.PREFIX) and is_foreign(request.method, request.headers):
+    if request.url.path.startswith("/api/") and is_foreign(request.method, request.headers):
         return JSONResponse({"detail": "Dieser Aufruf kam von einer anderen Webseite und wurde abgelehnt."}, 403)
     return await call_next(request)
 

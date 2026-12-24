@@ -8,11 +8,11 @@ const form = $("user-form");
 const departmentOptions = (selected) => optionsHtml([["", "Keine"], ...state.departments.map((d) => [d.id, d.name])], selected);
 
 function row(u) {
-  if (u.right === "admin") return `<tr><td><strong>${esc(u.name)}</strong></td><td>Alles</td><td>Beide</td><td></td><td></td></tr>`;
+  if (u.right === "admin") return `<tr><td><strong>${esc(u.name)}</strong></td><td>Alles</td><td>Beide</td><td data-password></td><td></td></tr>`;
   return `<tr data-id="${esc(u.id)}"><td><strong>${esc(u.name)}</strong></td>
     <td><select class="input compact" name="right" aria-label="Recht von ${esc(u.name)}">${optionsHtml(Object.entries(RIGHTS), u.right)}</select></td>
     <td><select class="input compact" name="department" aria-label="Abteilung von ${esc(u.name)}">${departmentOptions(u.department)}</select></td>
-    <td><input class="input compact" name="password" type="password" maxlength="200" autocomplete="new-password"
+    <td data-password><input class="input compact" name="password" type="password" maxlength="200" autocomplete="new-password"
       placeholder="${u.has_password ? "gesetzt, neues eingeben" : "noch keins"}" aria-label="Neues Passwort für ${esc(u.name)}"></td>
     <td class="actions"><button class="ghost" type="button" data-action="remove">Löschen</button></td></tr>`;
 }

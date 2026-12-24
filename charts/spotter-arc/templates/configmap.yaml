@@ -7,6 +7,7 @@ metadata:
 data:
   EXTRACTOR_URL: "http://{{ include "spotter.fullname" . }}-extractor:8001"
   DATA_DIR: /data
+  LOGIN: {{ .Values.auth.login | quote }}
   APP_BUILD: {{ .Values.image.tag | quote }}
   PUBLIC_URL: {{ .Values.publicUrl | quote }}
   MAX_UPLOAD_MB: {{ .Values.maxUploadMb | quote }}

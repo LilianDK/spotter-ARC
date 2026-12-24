@@ -8,7 +8,7 @@ const FILTER_FROM = 7;   // ab so vielen Einträgen erscheint das Suchfeld
 const PANEL = `<div class="menu-head"><strong>Bisher ausgewertete Ausschreibungen</strong>
     <input id="menu-filter" class="input" type="search" placeholder="Titel oder Auftraggeber suchen" aria-label="Ausschreibungen durchsuchen"></div>
   <div id="menu-msg" class="msg"></div><div id="menu-list"></div>
-  <p class="hint">Gespeichert sind Auswertung, Notizen und der ausgelesene Text der Unterlagen, sichtbar für alle angemeldeten Nutzer.</p>`;
+  <p class="hint">Gespeichert sind Auswertung, Notizen und der ausgelesene Text der Unterlagen, sichtbar für alle Nutzer.</p>`;
 
 let files = [];
 let options = {};

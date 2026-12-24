@@ -239,3 +239,24 @@ def test_other_system_may_only_create_tenders(client, monkeypatch):
     assert system.post("/api/tenders", json={"title": "x"}, headers=headers).status_code == 201
     assert system.post("/api/tenders", json={"title": "x"}, headers={"Authorization": "Bearer falsch"}).status_code == 401
     assert system.get("/api/tenders", headers=headers).status_code == 401
+
+
+def test_without_login_everyone_acts_as_admin(client, monkeypatch):
+    monkeypatch.setenv("LOGIN", "false")
+    monkeypatch.delenv("ADMIN_PASSWORD")   # startet auch ohne Secret
+    anyone = TestClient(main.app)
+    assert anyone.get("/api/health").json()["login"] is False
+    for path in ("/api/tenders", "/api/analyse/anatomy", "/api/analyse/risk/lights"):
+        assert anyone.get(path).status_code == 200
+    created = anyone.post("/api/tenders", json={"title": "x"}, headers={"Authorization": "Basic vom-proxy"})
+    assert created.status_code == 201
+    path = f"/api/tenders/{created.json()['id']}"
+    assert anyone.delete(path, headers=as_user("test-anlegen")).status_code == 403   # „Ansicht als“ gilt weiter
+    assert anyone.delete(path, headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403   # fremde Webseite
+    assert anyone.delete(path).status_code == 204
+
+
+@pytest.mark.parametrize("value", [None, "", "true", "falsch"])
+def test_login_stays_on_unless_switched_off(client, monkeypatch, value):
+    monkeypatch.delenv("LOGIN", raising=False) if value is None else monkeypatch.setenv("LOGIN", value)
+    assert TestClient(main.app).get("/api/tenders").status_code == 401

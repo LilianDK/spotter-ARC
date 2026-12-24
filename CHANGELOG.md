@@ -2,6 +2,19 @@
 
 Neueste Version oben. Der oberste Abschnitt gehört zur Version in `app/VERSION` und wird nach dem Build als GitHub-Release veröffentlicht.
 
+## 0.9.0 (2026-12-24)
+
+**Geändert**
+- spotter-ARC öffnet sich wieder ohne Anmeldung, auch der Bereich Analyse. Gespeicherte Daten bleiben erhalten.
+- „Ansicht als“ steht allen zur Verfügung, um die Rechte der Testnutzer auszuprobieren.
+
+**Gut zu wissen**
+- Jeder, der die Adresse erreicht, kann alles lesen, ändern und löschen, auch Auswertungen und Legal-Kommentare.
+- Die Anmeldung lässt sich mit einer Einstellung wieder einschalten (siehe README).
+
+**Behoben**
+- Fremde Webseiten können über den Browser eines Nutzers nichts mehr in der Übersicht ändern. Das galt bisher nur für die Analyse.
+
 ## 0.8.0 (2026-12-23)
 
 **Neu**

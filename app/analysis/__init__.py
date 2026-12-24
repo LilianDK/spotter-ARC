@@ -1,4 +1,4 @@
-"""Analyse der Unterlagen, übernommen aus probe-ARC. Alle Aufrufe liegen unter /api/analyse und verlangen eine Anmeldung.
+"""Analyse der Unterlagen, übernommen aus probe-ARC. Alle Aufrufe liegen unter /api/analyse, die Rechte prüft auth.py.
 
 Aufbau:
   routes.py            Schnittstellen zusammensetzen, Status der KI

@@ -15,7 +15,8 @@ services:
       - "${APP_PORT:-8766}:8000"
     environment:
       DATA_DIR: /data
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Bitte ADMIN_PASSWORD setzen, z. B. in .env}
+      LOGIN: ${LOGIN:-false}   # true = Anmeldung mit ADMIN_PASSWORD
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       INTAKE_TOKEN: ${INTAKE_TOKEN:-}
       EXTRACTOR_URL: http://extractor:8001
       PUBLIC_URL: ${PUBLIC_URL:-}

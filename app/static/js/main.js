@@ -71,7 +71,8 @@ async function start() {
 }
 
 async function showVersion() {
-  const { version, build } = await api.health();
+  const { version, build, login } = await api.health();
+  document.body.classList.toggle("no-login", !login);
   $("version").textContent = `v${version}${build ? ` · ${build}` : ""}`;
 }
 

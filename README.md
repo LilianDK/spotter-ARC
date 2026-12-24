@@ -12,15 +12,14 @@ Browser ──► app (FastAPI, :8766) ──► extractor (:8001)   Unterlagen 
 ## Start
 
 ```bash
-echo "ADMIN_PASSWORD=<eigenes Passwort>" > .env   # wird nicht eingecheckt
-docker compose up -d --build                     # http://localhost:8766, anmelden als „Admin“
+docker compose up -d --build   # http://localhost:8766
 ```
 
 Ohne Docker:
 
 ```bash
 pip install -r requirements-dev.txt
-(cd app && ADMIN_PASSWORD=<eigenes Passwort> DATA_DIR=../data uvicorn main:app --port 8766 --reload)
+(cd app && LOGIN=false DATA_DIR=../data uvicorn main:app --port 8766 --reload)
 pytest
 ```
 
@@ -31,10 +30,10 @@ der Extractor getrennt: `(cd extractor && uvicorn main:app --port 8001)`. `tools
 
 Der Bereich **Analyse** stammt aus [probe-ARC](https://github.com/LilianDK/probe-ARC), dort sind Ablauf und Grenzen ausführlich beschrieben. In spotter-ARC gilt:
 
-- Der Code liegt in `app/analysis/` und `app/static/analyse/`, alle Aufrufe unter `/api/analyse`. Ohne Anmeldung ist nichts erreichbar, auch kein Management-Bericht.
+- Der Code liegt in `app/analysis/` und `app/static/analyse/`, alle Aufrufe unter `/api/analyse`.
 - „Nur sehen“ liest Auswertungen und stellt Fragen im Chat. „Sehen und anlegen“ wertet Unterlagen aus. Prompts ändern und löschen darf nur der Admin.
 - Gespeichert wird unter `analyse/` im Datenordner: Prompts, Legal-Einwände, Berichte und Auswertungen samt ausgelesenem Text, im Klartext und sichtbar
-  für alle angemeldeten Nutzer. Die Originaldateien werden nicht gespeichert.
+  für alle Nutzer. Die Originaldateien werden nicht gespeichert.
 - Eine Auswertung gehört zu höchstens einer Ausschreibung (`analysis_id`). Neue Unterlagen ersetzen sie, Haken und Notizen bleiben.
 - **Risiko-Ampel:** Die KI stuft einzelne Ziffern ein und erkennt Themen. Die Farbe rechnet `app/analysis/risk.py` ohne KI aus, nach den
   Regeln unter `#admin-ampel`. Es gilt die erste, die zutrifft: Rot, Gelb, Grün. Grenzwerte wirken sofort, Stufen und neue Themen erst ab
@@ -65,7 +64,7 @@ Der Workflow `.github/workflows/docker-hub.yml` testet und baut bei jedem Push a
 Fertiges Image starten:
 
 ```bash
-docker run -d -p 8766:8000 -e DATA_DIR=/data -e ADMIN_PASSWORD=<eigenes Passwort> -v spotter-data:/data <benutzer>/spotter-arc:latest
+docker run -d -p 8766:8000 -e DATA_DIR=/data -e LOGIN=false -v spotter-data:/data <benutzer>/spotter-arc:latest
 ```
 
 ## Release Notes
@@ -99,8 +98,9 @@ Werte für das Formular in Argo CD:
 | Namespace | derselbe, in dem HTTPRoute und ListenerSet der Plattform liegen |
 | Helm → Values Files | `values-prod.yaml` |
 
-**Vor dem ersten Start** im selben Namespace das Secret mit den Zugangsdaten anlegen. Ohne dieses Secret startet die App, lässt aber
-niemanden hinein. Nach einer Änderung am Secret den Pod neu starten.
+Die App läuft im Cluster ohne Anmeldung (`auth.login: false` in `values-prod.yaml`). Soll sie wieder an sein, dort `true` eintragen und
+vorher im selben Namespace das Secret mit den Zugangsdaten anlegen. Fehlt es dann, kommt niemand hinein. Nach einer Änderung am Secret
+den Pod neu starten.
 
 ```bash
 kubectl create secret generic spotter-arc-auth -n <namespace> --from-literal=admin-password='<eigenes Passwort>'
@@ -123,12 +123,14 @@ Die Daten liegen auf einem PVC, deshalb läuft genau ein Pod. Das PVC bleibt erh
   Antworten, ändern darf sie nur die eigene Abteilung oder der Admin. Der Status der Ausschreibung bleibt davon unberührt.
   Die Klarnamen vergibt der Admin, sie stehen nur im Datenordner und nie im Code oder Image.
 - Admin-Ansicht (`#admin`): Namen der Abteilungen, eigene Felder vom Typ Text, Zahl, Datum, Ja/Nein oder Auswahl, Testnutzer und die Regeln der Risiko-Ampel.
-- **Anmeldung (Prototyp):** Ohne Anmeldung ist nichts lesbar. „Admin“ meldet sich mit `ADMIN_PASSWORD` an und vergibt den Testnutzern
+- **Ohne Anmeldung (Prototyp):** Mit `LOGIN=false`, so läuft die App im Cluster und mit Docker Compose, kann jeder, der die Adresse
+  erreicht, alles lesen, ändern und löschen. Den Zugang muss dann das Netz begrenzen.
+- **Mit Anmeldung:** Ist `LOGIN` nicht `false`, ist ohne Anmeldung nichts lesbar. „Admin“ meldet sich mit `ADMIN_PASSWORD` an und vergibt den Testnutzern
   Passwörter. Anmeldungen gelten 12 Stunden und enden bei jedem Neustart. Noch keine zentrale Anmeldung über app-portal.
 - Rechte: „Nur sehen“ darf lesen und für die eigene Abteilung antworten. „Sehen und anlegen“ darf zusätzlich Ausschreibungen anlegen und
   ändern sowie Felder anlegen. Alles andere, auch Löschen, darf nur der Admin. Er kann die Rechte über „Ansicht als“ ausprobieren.
 - Andere Systeme legen Ausschreibungen mit `POST /api/tenders` und dem Header `Authorization: Bearer <INTAKE_TOKEN>` an. Der Schlüssel
-  steht im Secret unter `intake-token` und erlaubt nur diesen einen Aufruf.
+  steht im Secret unter `intake-token` und erlaubt nur diesen einen Aufruf. Ohne Anmeldung wird er nicht geprüft.
 - Einträge werden von Hand gepflegt und in `data/*.json` gespeichert.
 - Beim ersten Start erscheinen erfundene, als „Beispiel“ gekennzeichnete Einträge.
 - Noch nicht enthalten: Anbindung an eine Datenquelle, zentrale Anmeldung.
