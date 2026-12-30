@@ -2,6 +2,17 @@
 
 Neueste Version oben. Der oberste Abschnitt gehört zur Version in `app/VERSION` und wird nach dem Build als GitHub-Release veröffentlicht.
 
+## 0.11.0 (2026-12-30)
+
+**Sicherheit**
+- App und Extractor laufen jetzt auf gehärteten Basis-Images (Docker Hardened Images). Shell und Paketverwaltung fehlen darin, das lässt
+  Angreifern weniger Werkzeuge.
+- Beide Images laufen von sich aus ohne Root-Rechte, auch außerhalb des Clusters.
+
+**Gut zu wissen**
+- An der Bedienung ändert sich nichts, und im Cluster bleiben gespeicherte Daten erhalten.
+- Wer die App selbst mit Docker startet, muss den Datenordner einmal für den neuen Benutzer freigeben (siehe README).
+
 ## 0.10.0 (2026-12-30)
 
 **Neu**
