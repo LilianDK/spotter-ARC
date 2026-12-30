@@ -12,8 +12,13 @@ Browser ──► app (FastAPI, :8766) ──► extractor (:8001)   Unterlagen 
 ## Start
 
 ```bash
+docker login dhi.io            # einmalig, mit einem kostenlosen Docker-Konto
 docker compose up -d --build   # http://localhost:8766
 ```
+
+Die Basis-Images sind [Docker Hardened Images](https://docs.docker.com/dhi/) von `dhi.io`. Die Container laufen ohne Root-Rechte. Unter
+Linux ohne Docker Desktop deshalb `APP_USER=<uid>:<gid>` in die `.env` schreiben, passend zum Besitzer von `data/`, sonst kann die App
+dort nicht speichern. Dateien einer Version vor 0.11.0 gehören noch root: `sudo chown -R <uid>:<gid> data`.
 
 Ohne Docker:
 
@@ -60,12 +65,17 @@ Eine Risiko-Ampel bekommen übernommene Auswertungen erst, wenn ihre Unterlagen 
 Der Workflow `.github/workflows/docker-hub.yml` testet und baut bei jedem Push auf `main` und lädt die Images
 `<benutzer>/spotter-arc` und `<benutzer>/spotter-arc-extractor` hoch (Tags `latest` und `sha-…`, bei Git-Tags wie `v1.0.0` auch `1.0.0`). Dafür einmalig das Secret
 `DOCKERHUB_TOKEN` unter *Settings > Secrets and variables > Actions* anlegen. Der Benutzername steht im Workflow (`DOCKERHUB_USER`).
+Mit demselben Token holt der Workflow die gehärteten Basis-Images von `dhi.io`. Pull Requests aus Forks haben darauf keinen Zugriff, dort
+laufen nur die Tests.
 
 Fertiges Image starten:
 
 ```bash
 docker run -d -p 8766:8000 -e DATA_DIR=/data -e LOGIN=false -v spotter-data:/data <benutzer>/spotter-arc:latest
 ```
+
+Das Image läuft als Benutzer `nonroot` (65532) und hat weder Shell noch Paketverwaltung. Ein Volume aus einer Version vor 0.11.0 einmal
+freigeben: `docker run --rm -v spotter-data:/data alpine chown -R 65532:65532 /data`.
 
 ## Release Notes
 
@@ -113,6 +123,8 @@ Von außen erreichbar wird die App über eine HTTPRoute der Plattform auf den Se
 Nennt die Route bei `backendRefs` keinen Namespace, muss der Service im selben Namespace liegen wie die Route.
 Unter einem Unterpfad (z. B. `/spotter`) läuft die App, wenn die Route das Präfix entfernt (`URLRewrite` auf `/`).
 Die Daten liegen auf einem PVC, deshalb läuft genau ein Pod. Das PVC bleibt erhalten, wenn die App gelöscht wird.
+Im Cluster laufen die Container wie bisher als Benutzer 10001 (`charts/spotter-arc/templates/_helpers.tpl`), vorhandene Daten bleiben
+lesbar. `kubectl exec … sh` geht nicht mehr, zum Nachsehen dient `kubectl debug`.
 
 ## Stand
 

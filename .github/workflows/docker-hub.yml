@@ -1,11 +1,12 @@
 # Testet die App, baut die beiden Images (App und Extractor) und lädt sie auf Docker Hub hoch.
 # Der Docker-Hub-Benutzername steht unten in env. Einmalig in GitHub unter Settings > Secrets and variables > Actions anlegen:
-#   DOCKERHUB_TOKEN     Docker-Hub-Zugriffstoken (Account Settings > Personal access tokens, Recht "Read & Write")
+#   DOCKERHUB_TOKEN     Docker-Hub-Zugriffstoken (Account Settings > Personal access tokens, Recht "Read & Write"),
+#                       gilt auch für die gehärteten Basis-Images von dhi.io
 # Läuft bei jedem Push auf main (Tags "latest" und "sha-xxxxxxx") und bei Versions-Tags wie v1.1.0 (Tag "1.1.0").
 # Danach schreibt er Image-Namen und Tag in charts/spotter-arc -> Argo CD synct (GitOps).
 # Zu jedem Image entsteht eine SBOM (Stückliste aller Pakete): am Image auf Docker Hub und als Datei in sbom/.
 # Der oberste Abschnitt aus CHANGELOG.md erscheint mit der SBOM als GitHub-Release zur Version in app/VERSION.
-# Bei Pull Requests wird nur getestet und gebaut.
+# Bei Pull Requests wird nur getestet und gebaut, bei Forks nur getestet (kein Zugriff auf das Secret).
 name: Docker Hub
 
 on:
@@ -33,14 +34,53 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt -r extractor/requirements.txt
       - run: python -m pytest -q
-      - name: Image bauen und Start prüfen
+
+  # Startet beide Images einmal mit ihrem eigenen Benutzer und einmal so abgeschottet wie im Cluster
+  images:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bei dhi.io anmelden (gehärtete Basis-Images)
+        uses: docker/login-action@v3
+        with:
+          registry: dhi.io
+          username: ${{ env.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Images bauen
         run: |
           docker build -t spotter-arc:test app
-          docker run -d --name spotter -p 8000:8000 -e DATA_DIR=/tmp/data spotter-arc:test
-          curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8000/api/health
+          docker build -t spotter-arc-extractor:test extractor
+      - name: Ohne Root-Rechte und ohne Shell
+        run: |
+          for image in spotter-arc spotter-arc-extractor; do
+            test "$(docker run --rm "$image:test" python -c 'import os; print(os.getuid())')" = 65532
+            if docker run --rm --entrypoint sh "$image:test" -c true 2>/dev/null; then echo "$image enthält eine Shell"; exit 1; fi
+          done
+      - name: Start, Speichern und Auslesen prüfen
+        run: |
+          get() { curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors "$@"; }
+          cluster="--user 10001:10001 --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp"
+          trap 'for c in $(docker ps -aq); do docker logs "$c"; done' ERR
+          set -E
+          docker run -d -p 8000:8000 -e DATA_DIR=/data -e LOGIN=false -v spotter-data:/data spotter-arc:test
+          docker run -d -p 8010:8000 -e DATA_DIR=/data -e LOGIN=false --tmpfs /data $cluster spotter-arc:test
+          docker run -d -p 8001:8001 spotter-arc-extractor:test
+          docker run -d -p 8011:8001 $cluster spotter-arc-extractor:test
+          for port in 8000 8010; do
+            get "http://localhost:$port/api/health"
+            curl --fail --silent --show-error --json '{"title": "Probelauf"}' "http://localhost:$port/api/tenders"
+            get "http://localhost:$port/api/tenders" | grep -q Probelauf
+          done
+          pip install --quiet python-docx==1.1.2
+          python -c 'from docx import Document; d = Document(); d.add_paragraph("Vertragsstrafe"); d.save("/tmp/probe.docx")'
+          for port in 8001 8011; do
+            get "http://localhost:$port/health"
+            curl --fail --silent --show-error -F file=@/tmp/probe.docx "http://localhost:$port/extract" | grep -q Vertragsstrafe
+          done
 
   build:
-    needs: test
+    needs: [test, images]
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -57,6 +97,13 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
         with:
+          username: ${{ env.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Bei dhi.io anmelden (gehärtete Basis-Images)
+        uses: docker/login-action@v3
+        with:
+          registry: dhi.io
           username: ${{ env.DOCKERHUB_USER }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
