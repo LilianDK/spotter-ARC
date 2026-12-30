@@ -5,8 +5,8 @@ Neueste Version oben. Der oberste Abschnitt gehört zur Version in `app/VERSION`
 ## 0.11.0 (2026-12-30)
 
 **Sicherheit**
-- App und Extractor laufen jetzt auf gehärteten Basis-Images (Docker Hardened Images). Shell und Paketverwaltung fehlen darin, das lässt
-  Angreifern weniger Werkzeuge.
+- App und Extractor laufen jetzt auf gehärteten Basis-Images (Docker Hardened Images). Shell und Debian-Paketverwaltung (apt) fehlen
+  darin, das lässt Angreifern weniger Werkzeuge. Pythons pip ist im Basis-Image weiterhin enthalten.
 - Beide Images laufen von sich aus ohne Root-Rechte, auch außerhalb des Clusters.
 
 **Gut zu wissen**
