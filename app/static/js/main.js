@@ -4,6 +4,7 @@ import { renderAnalysis } from "./analysis.js";
 import { initAdmin, renderAdmin, showAdminTab } from "./admin.js";
 import { api, whenLoggedOut } from "./api.js";
 import { closeDetail, initDetail, openTender, renderRights } from "./detail.js";
+import { initImport } from "./import.js";
 import { initLogin, showLogin } from "./login.js";
 import { state } from "./state.js";
 import { initTable, renderTable } from "./table.js";
@@ -80,6 +81,7 @@ whenLoggedOut(showLogin);
 initLogin(start);
 initTable(openTender);
 initDetail();
+initImport();
 initAdmin();
 $("remove-examples").addEventListener("click", removeExamples);
 addEventListener("hashchange", () => {

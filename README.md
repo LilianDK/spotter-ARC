@@ -131,6 +131,8 @@ Die Daten liegen auf einem PVC, deshalb läuft genau ein Pod. Das PVC bleibt erh
   ändern sowie Felder anlegen. Alles andere, auch Löschen, darf nur der Admin. Er kann die Rechte über „Ansicht als“ ausprobieren.
 - Andere Systeme legen Ausschreibungen mit `POST /api/tenders` und dem Header `Authorization: Bearer <INTAKE_TOKEN>` an. Der Schlüssel
   steht im Secret unter `intake-token` und erlaubt nur diesen einen Aufruf. Ohne Anmeldung wird er nicht geprüft.
+- „Datei aus probe-ARC“ legt aus einer dort heruntergeladenen Datei (ab probe-ARC 0.16.0) eine Ausschreibung an. Eine direkte Verbindung ist nicht nötig.
+  Gibt es den Titel schon, wird nichts angelegt.
 - Einträge werden von Hand gepflegt und in `data/*.json` gespeichert.
 - Beim ersten Start erscheinen erfundene, als „Beispiel“ gekennzeichnete Einträge.
 - Noch nicht enthalten: Anbindung an eine Datenquelle, zentrale Anmeldung.
