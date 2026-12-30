@@ -2,6 +2,12 @@
 
 Neueste Version oben. Der oberste Abschnitt gehört zur Version in `app/VERSION` und wird nach dem Build als GitHub-Release veröffentlicht.
 
+## 0.10.0 (2026-12-30)
+
+**Neu**
+- „Datei aus probe-ARC“: Eine in probe-ARC (ab 0.16.0) heruntergeladene Datei hochladen, und die Ausschreibung ist angelegt, mit Auftraggeber,
+  Abgabefrist, Volumen, Notiz und Link zum Management-Bericht. Gibt es den Titel schon, öffnet sich der vorhandene Eintrag, und nichts wird geändert.
+
 ## 0.9.0 (2026-12-24)
 
 **Geändert**

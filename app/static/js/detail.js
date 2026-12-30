@@ -21,6 +21,7 @@ export function renderRights() {
   $("cancel").textContent = editable ? "Abbrechen" : "Schließen";
   $("delete").hidden = !isAdmin() || !state.selectedId;
   $("add").hidden = !editable;
+  $("import").hidden = !editable;
   $("upload").hidden = !editable;
   $("remove-examples").hidden = !isAdmin();
   renderAnalysis();
