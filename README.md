@@ -74,7 +74,7 @@ Fertiges Image starten:
 docker run -d -p 8766:8000 -e DATA_DIR=/data -e LOGIN=false -v spotter-data:/data <benutzer>/spotter-arc:latest
 ```
 
-Das Image läuft als Benutzer `nonroot` (65532) und hat weder Shell noch Paketverwaltung. Ein Volume aus einer Version vor 0.11.0 einmal
+Das Image läuft als Benutzer `nonroot` (65532) und hat weder Shell noch apt, enthält aber pip aus dem Basis-Image. Ein Volume aus einer Version vor 0.11.0 einmal
 freigeben: `docker run --rm -v spotter-data:/data alpine chown -R 65532:65532 /data`.
 
 ## Release Notes
