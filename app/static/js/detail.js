@@ -31,7 +31,7 @@ export function renderRights() {
 function show(tender, heading) {
   state.selectedId = tender.id ?? null;
   INPUTS.forEach((name) => { form.elements[name].value = tender[name] ?? ""; });
-  $("detail-title").innerHTML = tender.id ? `<strong>${esc(tender.title)}</strong><span class="sub">${
+  $("detail-title").innerHTML = tender.id ? `<strong translate="no">${esc(tender.title)}</strong><span class="sub">${
     esc([tender.client, tender.deadline && `Abgabe ${showDate(tender.deadline)}`].filter(Boolean).join(" · "))}</span>` : "";
   $("edit").open = !tender.id || !lightOf(tender);   // mit Auswertung steht das Wichtigste schon oben
   showPhaseHelp();

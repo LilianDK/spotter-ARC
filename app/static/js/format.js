@@ -14,8 +14,7 @@ export function remainingText(days) {
   return days === 0 ? "heute" : days === 1 ? "morgen" : `in ${days} Tagen`;
 }
 
-export const showDate = (iso) => iso.split("-").reverse().join(".");
-export const showNumber = (n) => n.toLocaleString("de-DE");
+export const showDate = (iso) => iso.split("-").reverse().join(Lang.current === "en" ? "/" : ".");
+export const showNumber = (n) => n.toLocaleString(Lang.locale);
 
-const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-export const showEuro = (n) => euro.format(n);
+export const showEuro = (n) => n.toLocaleString(Lang.locale, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });

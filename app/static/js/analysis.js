@@ -10,10 +10,10 @@ const uploadLink = (t, text, style) => (canEdit() ? `<a class="button ${style}" 
 const more = (shown, all) => (all > shown ? ` · ${all}` : "");
 
 function briefHtml(b) {
-  const clauses = b.clauses.map((c) => `<div class="clause ${c.risk}"><strong>${esc([c.clause, c.topic].filter(Boolean).join(" "))}</strong><span>${esc(c.issue)}</span></div>`).join("");
-  return `${b.summary.length ? `<p>${b.summary.map(esc).join(" ")}</p>` : ""}
+  const clauses = b.clauses.map((c) => `<div class="clause ${c.risk}"><strong translate="no">${esc([c.clause, c.topic].filter(Boolean).join(" "))}</strong><span translate="no">${esc(c.issue)}</span></div>`).join("");
+  return `${b.summary.length ? `<p translate="no">${b.summary.map(esc).join(" ")}</p>` : ""}
     ${clauses ? `<span class="label">Kritische Ziffern${more(b.clauses.length, b.clause_count)}</span>${clauses}` : ""}
-    ${b.questions.length ? `<span class="label">Offene Bieterfragen${more(b.questions.length, b.question_count)}</span><ul>${b.questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>` : ""}`;
+    ${b.questions.length ? `<span class="label">Offene Bieterfragen${more(b.questions.length, b.question_count)}</span><ul>${b.questions.map((q) => `<li translate="no">${esc(q)}</li>`).join("")}</ul>` : ""}`;
 }
 
 function missingHtml(t) {

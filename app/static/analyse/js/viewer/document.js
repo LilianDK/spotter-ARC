@@ -24,7 +24,7 @@ function textHtml(blocks, wanted) {
   return blocks.map((b) => {
     const head = b.location && b.location !== last ? label(esc(b.location)) : "";
     last = b.location;
-    return `${head}<p>${markedText(b.text, wanted)}</p>`;
+    return `${head}<p translate="no">${markedText(b.text, wanted)}</p>`;
   }).join("");
 }
 

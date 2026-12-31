@@ -1,184 +1,194 @@
-# Release Notes
+# Release notes
 
-Neueste Version oben. Der oberste Abschnitt gehört zur Version in `app/VERSION` und wird nach dem Build als GitHub-Release veröffentlicht.
+Newest version at the top. The topmost section belongs to the version in `app/VERSION` and is published as a GitHub release after the build.
+
+## 0.12.0 (2026-12-31)
+
+**New**
+- The whole application is now available in English as well, including the analysis. The button “EN” or “DE” in the header switches the
+  language, and the browser remembers the choice.
+
+**Good to know**
+- Evaluations and management reports stay in the language in which they were written.
+- The documentation on GitHub, including these release notes, is now in English.
 
 ## 0.11.2 (2026-12-31)
 
-- An der Bedienung ändert sich nichts. Im Quellcode steht jetzt an jedem Datenfeld, was es bedeutet. Der Datenkatalog von KIMS-F14
-  liest das dort aus.
+- Nothing changes in how the app is used. In the source code, every data field now says what it means. The data catalogue of KIMS-F14
+  reads it from there.
 
 ## 0.11.1 (2026-12-30)
 
-- Oben auf jeder Seite steht jetzt der Hinweis, dass spotter-ARC ein Prototyp ist und gerade nutzerzentrierte Tests laufen.
+- A notice at the top of every page now says that spotter-ARC is a prototype and that user-centred tests are under way.
 
 ## 0.11.0 (2026-12-30)
 
-**Sicherheit**
-- App und Extractor laufen jetzt auf gehärteten Basis-Images (Docker Hardened Images). Shell und Debian-Paketverwaltung (apt) fehlen
-  darin, das lässt Angreifern weniger Werkzeuge. Pythons pip ist im Basis-Image weiterhin enthalten.
-- Beide Images laufen von sich aus ohne Root-Rechte, auch außerhalb des Clusters.
+**Security**
+- App and extractor now run on hardened base images (Docker Hardened Images). They lack a shell and Debian's package management (apt),
+  which leaves attackers fewer tools. Python's pip is still included in the base image.
+- Both images run without root rights by default, also outside the cluster.
 
-**Gut zu wissen**
-- An der Bedienung ändert sich nichts, und im Cluster bleiben gespeicherte Daten erhalten.
-- Wer die App selbst mit Docker startet, muss den Datenordner einmal für den neuen Benutzer freigeben (siehe README).
+**Good to know**
+- Nothing changes in how the app is used, and stored data is kept in the cluster.
+- Anyone starting the app with Docker themselves has to release the data folder for the new user once (see README).
 
 ## 0.10.0 (2026-12-30)
 
-**Neu**
-- „Datei aus probe-ARC“: Eine in probe-ARC (ab 0.16.0) heruntergeladene Datei hochladen, und die Ausschreibung ist angelegt, mit Auftraggeber,
-  Abgabefrist, Volumen, Notiz und Link zum Management-Bericht. Gibt es den Titel schon, öffnet sich der vorhandene Eintrag, und nichts wird geändert.
+**New**
+- “File from probe-ARC”: upload a file downloaded in probe-ARC (0.16.0 or later), and the tender is created with client,
+  submission deadline, volume, note and a link to the management report. If the title already exists, the existing entry opens and nothing is changed.
 
 ## 0.9.0 (2026-12-24)
 
-**Geändert**
-- spotter-ARC öffnet sich wieder ohne Anmeldung, auch der Bereich Analyse. Gespeicherte Daten bleiben erhalten.
-- „Ansicht als“ steht allen zur Verfügung, um die Rechte der Testnutzer auszuprobieren.
+**Changed**
+- spotter-ARC opens without a sign-in again, including the analysis area. Stored data is kept.
+- “View as” is available to everyone for trying out the rights of the test users.
 
-**Gut zu wissen**
-- Jeder, der die Adresse erreicht, kann alles lesen, ändern und löschen, auch Auswertungen und Legal-Kommentare.
-- Die Anmeldung lässt sich mit einer Einstellung wieder einschalten (siehe README).
+**Good to know**
+- Anyone who can reach the address can read, change and delete everything, including evaluations and legal comments.
+- The sign-in can be switched on again with one setting (see README).
 
-**Behoben**
-- Fremde Webseiten können über den Browser eines Nutzers nichts mehr in der Übersicht ändern. Das galt bisher nur für die Analyse.
+**Fixed**
+- Other websites can no longer change anything in the overview through a user's browser. Previously this only applied to the analysis.
 
 ## 0.8.0 (2026-12-23)
 
-**Neu**
-- Risiko-Ampel in der Tabelle: Jede ausgewertete Ausschreibung zeigt ihr Vertragsrisiko in Rot, Gelb oder Grün. Ohne vollständige Prüfung
-  gibt es kein Grün.
-- „Warum rot?“ in den Details nennt die gefundenen Themen, Ziffern und Grenzwerte, dazu fehlende Teile der Prüfung.
-- Neue Admin-Seite „Risiko-Ampel“: Risikostufen, Themen, die immer zählen, und Grenzwerte, mit Vorschau vor dem Speichern. Ansehen darf die
-  Regeln jeder, ändern nur der Admin.
-- Auswertungen hängen jetzt an ihrer Ausschreibung. Unterlagen lassen sich direkt aus den Details hochladen, die Tabelle zeigt laufende
-  Auswertungen, und die Details zeigen Zusammenfassung, kritische Ziffern und offene Bieterfragen.
-- Auf der Seite einer Auswertung stehen Ampel und Rückmeldungen der Abteilungen.
-- Daten aus probe-ARC lassen sich mit einem Befehl übernehmen (siehe README), vorhandene Daten bleiben dabei unverändert.
+**New**
+- Risk traffic light in the table: every evaluated tender shows its contract risk in red, yellow or green. Without a complete review
+  there is no green.
+- “Why red?” in the details names the topics, clauses and thresholds found, plus missing parts of the review.
+- New admin page “Risk traffic light”: risk levels, topics that always count, and thresholds, with a preview before saving. Everyone may
+  view the rules, only the admin may change them.
+- Evaluations are now attached to their tender. Documents can be uploaded directly from the details, the table shows running
+  evaluations, and the details show summary, critical clauses and open bidder questions.
+- The page of an evaluation shows the traffic light and the responses of the departments.
+- Data from probe-ARC can be taken over with one command (see README); existing data stays unchanged.
 
-**Geändert**
-- Der Management-Bericht zeigt immer den aktuellen Stand der Auswertung. Früher abgelegte Berichte bleiben unter ihrem Link lesbar.
-- „Verantwortlich“ steht nicht mehr in der Tabelle, sondern in den Details. Der Admin-Bereich hat Reiter.
+**Changed**
+- The management report always shows the current state of the evaluation. Reports stored earlier remain readable at their link.
+- “Responsible” is no longer in the table but in the details. The admin area has tabs.
 
-**Gut zu wissen**
-- Auswertungen aus 0.7.0 und probe-ARC bekommen erst nach einem neuen Upload eine Ampel.
-- Die Themen und Grenzwerte sind Startwerte und noch nicht mit Legal abgestimmt.
+**Good to know**
+- Evaluations from 0.7.0 and probe-ARC only get a traffic light after a new upload.
+- The topics and thresholds are starting values and have not yet been agreed with Legal.
 
 ## 0.7.0 (2026-12-23)
 
-**Neu**
-- Die Analyse aus probe-ARC ist jetzt ein Bereich von spotter-ARC, mit derselben Anmeldung: Unterlagen hochladen, RFI oder RFP einstufen,
-  Vertragsrisiken, Bieterfragen, Management-Bericht, Opportunity File und Chat mit den Unterlagen.
-- Eine ausgewertete Ausschreibung kommt mit „OK“ direkt in die Übersicht.
-- Rechte gelten auch hier: „Nur sehen“ liest Auswertungen und stellt Fragen im Chat, „Sehen und anlegen“ wertet Unterlagen aus, Prompts
-  ändern und löschen darf nur der Admin.
-- Management-Berichte sind nur noch mit Anmeldung lesbar.
+**New**
+- The analysis from probe-ARC is now an area of spotter-ARC, with the same sign-in: upload documents, classify as RFI or RFP,
+  contract risks, bidder questions, management report, opportunity file and chat with the documents.
+- An evaluated tender goes straight into the overview with “OK”.
+- Rights apply here too: “View only” reads evaluations and asks questions in the chat, “View and create” evaluates documents, and only the
+  admin may change prompts and delete.
+- Management reports can only be read after signing in.
 
-**Gut zu wissen**
-- Daten aus probe-ARC sind noch nicht übernommen. probe-ARC läuft vorerst weiter.
-- Neu im Image: Pakete für Uploads, Word-Dateien, Aufrufe der KI und Langfuse. Das Auslesen der Dateien läuft in einem zweiten Image
-  mit eigener SBOM.
+**Good to know**
+- Data from probe-ARC has not been taken over yet. probe-ARC keeps running for now.
+- New in the image: packages for uploads, Word files, calls to the AI and Langfuse. Reading the files runs in a second image
+  with its own SBOM.
 
 ## 0.6.0 (2026-12-22)
 
-**Neu**
-- Anmeldung mit Name und Passwort. Ohne Anmeldung ist nichts mehr lesbar.
-- Der Admin vergibt den Testnutzern Passwörter. „Ansicht als“ gibt es nur noch für den Admin.
-- Rechte gelten jetzt auch für Ausschreibungen: „Nur sehen“ liest und antwortet für die eigene Abteilung, „Sehen und anlegen“ bearbeitet
-  auch Ausschreibungen, löschen darf nur der Admin.
-- Andere Systeme brauchen zum Anlegen von Ausschreibungen einen eigenen Schlüssel.
+**New**
+- Sign-in with name and password. Nothing can be read without signing in.
+- The admin assigns passwords to the test users. “View as” is only available to the admin.
+- Rights now also apply to tenders: “View only” reads and answers for its own department, “View and create” also edits
+  tenders, and only the admin may delete.
+- Other systems need their own key to create tenders.
 
-**Vor dem Update nötig**
-- Das Admin-Passwort als Secret `spotter-arc-auth` im Cluster anlegen (siehe README), sonst kommt niemand hinein.
+**Required before the update**
+- Create the admin password as the secret `spotter-arc-auth` in the cluster (see README), otherwise nobody gets in.
 
 ## 0.5.0 (2026-12-22)
 
-**Neu**
-- Zu jedem Build entsteht automatisch eine SBOM, also eine Liste aller Pakete im Image mit Version und Lizenz.
-- Release Notes und SBOM erscheinen zu jeder Version als GitHub-Release.
+**New**
+- An SBOM is created automatically for every build, which is a list of all packages in the image with version and licence.
+- Release notes and SBOM are published as a GitHub release for every version.
 
-**Behoben**
-- Auf dem Handy werden die Details nicht mehr unten abgeschnitten, „Speichern“ ist ohne Scrollen innerhalb der Box erreichbar.
-- Bekannte Sicherheitslücken in der Bibliothek starlette durch Aktualisierung geschlossen.
+**Fixed**
+- On phones, the details are no longer cut off at the bottom, and “Save” can be reached inside the box without scrolling.
+- Known vulnerabilities in the library starlette closed by updating it.
 
-**Intern**
-- Code nach Bereichen aufgeteilt und Doppeltes entfernt. Bedienung, Schnittstelle und gespeicherte Daten bleiben gleich.
+**Internal**
+- Code split up by area and duplicates removed. Usage, API and stored data stay the same.
 
-### Alle Funktionen als User Stories
+### All features as user stories
 
-Stand 0.5.0, so formuliert, als würde man sie in Auftrag geben.
+As of 0.5.0, worded as if they were being commissioned.
 
-**Ausschreibungen im Blick behalten**
-1. Als Bid-Team möchte ich alle entdeckten und evaluierten Ausschreibungen in einer Tabelle sehen, damit alle denselben Stand haben.
-   - Sichtbar sind Titel, Auftraggeber, Status, Entdeckungsdatum, Phase, Rückmeldungen, Abgabefrist, Volumen und Verantwortliche.
-2. Als Nutzer möchte ich nach Status filtern, damit ich nur sehe, was gerade ansteht.
-   - Filter: Aktuell, Entdeckt, In Evaluierung, Entschieden, Alle, jeweils mit Anzahl. „Aktuell“ ist voreingestellt.
-3. Als Nutzer möchte ich suchen, damit ich eine Ausschreibung schnell finde.
-   - Durchsucht werden Titel, Auftraggeber, Quelle, Verantwortliche, Notiz, Phase und eigene Felder.
-4. Als Nutzer möchte ich nach jeder Spalte sortieren, damit ich Wichtiges oben habe.
-   - Voreingestellt ist die Abgabefrist, leere Werte stehen immer unten.
-5. Als Verantwortlicher möchte ich nahende Fristen sofort erkennen, damit ich keine Abgabe verpasse.
-   - Die Tabelle zeigt die verbleibenden Tage und hebt Fristen in den nächsten 7 Tagen hervor, außer bei No-Bid.
+**Keeping track of tenders**
+1. As the bid team I want to see all discovered and evaluated tenders in one table, so that everyone has the same information.
+   - Visible are title, client, status, date of discovery, phase, responses, submission deadline, volume and responsible people.
+2. As a user I want to filter by status, so that I only see what is currently due.
+   - Filters: Current, Discovered, Under evaluation, Decided, All, each with its number. “Current” is the default.
+3. As a user I want to search, so that I find a tender quickly.
+   - The search covers title, client, source, responsible people, note, phase and custom fields.
+4. As a user I want to sort by every column, so that I have important things at the top.
+   - The default is the submission deadline, and empty values are always at the bottom.
+5. As the responsible person I want to recognise approaching deadlines immediately, so that I miss no submission.
+   - The table shows the remaining days and highlights deadlines within the next 7 days, except for No-Bid.
 
-**Ausschreibungen pflegen**
+**Maintaining tenders**
 
-6. Als Nutzer möchte ich Ausschreibungen anlegen, ansehen und ändern, damit die Übersicht aktuell bleibt.
-   - Pflicht ist nur der Titel. Der Link zur Ausschreibung lässt sich direkt öffnen.
-7. Als Nutzer möchte ich eine Ausschreibung löschen, ohne es aus Versehen zu tun.
-   - Erst der zweite Klick löscht.
-8. Als Bid-Team möchte ich den Status Entdeckt, In Evaluierung, Bid oder No-Bid setzen, damit die Entscheidung festgehalten ist.
-9. Als Bid-Team möchte ich je Ausschreibung die Phase Forming, Storming, Norming oder Performing setzen, damit klar ist, wie weit die Zusammenarbeit ist.
-   - Die Phase ist unabhängig vom Status.
-10. Als neuer Nutzer möchte ich die Phasen erklärt bekommen, damit ich sie richtig verwende.
-    - Die Erklärung steht über der Tabelle und in den Details.
+6. As a user I want to create, view and change tenders, so that the overview stays up to date.
+   - Only the title is mandatory. The link to the tender can be opened directly.
+7. As a user I want to delete a tender without doing so by accident.
+   - Only the second click deletes.
+8. As the bid team I want to set the status Discovered, Under evaluation, Bid or No-Bid, so that the decision is recorded.
+9. As the bid team I want to set the phase Forming, Storming, Norming or Performing for every tender, so that it is clear how far the cooperation has come.
+   - The phase is independent of the status.
+10. As a new user I want the phases explained, so that I use them correctly.
+    - The explanation is above the table and in the details.
 
-**Abteilungsübergreifende Transparenz**
+**Transparency across departments**
 
-11. Als Abteilung möchte ich je Ausschreibung „Anbieten“ oder „Ablehnen“ melden, damit die andere Abteilung unsere Haltung kennt.
-    - Ohne Antwort steht dort „Offen“. Die Antwort wird sofort gespeichert und lässt sich zurücknehmen.
-12. Als Nutzer möchte ich die Antworten beider Abteilungen in der Tabelle sehen, damit ich nicht nachfragen muss.
-13. Als Abteilung möchte ich, dass nur wir selbst oder der Admin unsere Antwort ändern, damit sie verlässlich ist.
+11. As a department I want to report “Bid” or “Decline” for every tender, so that the other department knows our position.
+    - Without an answer it says “Open”. The answer is saved immediately and can be withdrawn.
+12. As a user I want to see the answers of both departments in the table, so that I do not have to ask.
+13. As a department I want only ourselves or the admin to change our answer, so that it is reliable.
 
-**Verwalten**
+**Administration**
 
-14. Als Admin möchte ich den zwei Abteilungen Klarnamen geben, damit alle sie wiedererkennen.
-    - Die Namen stehen nur in den gespeicherten Daten, nie im Code oder Image.
-15. Als Admin möchte ich eigene Felder anlegen, ändern und löschen, damit die Tabelle zu unserem Ablauf passt.
-    - Typen: Text, Zahl, Datum, Ja/Nein, Auswahl. Je Feld ist einstellbar, ob es in der Tabelle erscheint.
-16. Als Admin möchte ich Testnutzer anlegen, einer Abteilung zuordnen und ihnen das Recht „sehen“ oder „anlegen“ für Felder geben, damit ich Rechte ausprobieren kann.
-    - Über „Ansicht als“ wechselt man den Nutzer. Das ist noch keine Anmeldung und schützt keine Daten.
+14. As the admin I want to give the two departments real names, so that everyone recognises them.
+    - The names are only in the stored data, never in the code or image.
+15. As the admin I want to create, change and delete custom fields, so that the table suits our process.
+    - Types: text, number, date, yes/no, selection. For each field you can set whether it appears in the table.
+16. As the admin I want to create test users, assign them to a department and give them the right to “view” or “create” for fields, so that I can try out rights.
+    - “View as” switches the user. This is not a sign-in yet and protects no data.
 
-**Bedienung und Betrieb**
+**Usage and operations**
 
-17. Als Nutzer möchte ich die Anwendung auch auf dem Handy bedienen, damit ich unterwegs nachsehen kann.
-18. Als neuer Nutzer möchte ich beim ersten Start gekennzeichnete Beispiele sehen, damit ich die Tabelle verstehe.
-    - Alle Beispiele lassen sich mit einem Klick entfernen.
-19. Als anderes System möchte ich Ausschreibungen über eine Schnittstelle anlegen, damit niemand sie abtippen muss.
-    - `POST /api/tenders`, Pflicht ist nur `title`.
-20. Als Betrieb möchte ich, dass jede Änderung getestet, als Image veröffentlicht und über Argo CD ausgerollt wird, damit Updates ohne Handarbeit ankommen.
-21. Als Betrieb möchte ich zu jeder Version Release Notes und eine SBOM, damit ich weiß, was sich geändert hat und was im Image steckt.
+17. As a user I want to use the application on a phone as well, so that I can look things up on the go.
+18. As a new user I want to see marked examples at the first start, so that I understand the table.
+    - All examples can be removed with one click.
+19. As another system I want to create tenders through an API, so that nobody has to retype them.
+    - `POST /api/tenders`, only `title` is mandatory.
+20. As operations I want every change to be tested, published as an image and rolled out through Argo CD, so that updates arrive without manual work.
+21. As operations I want release notes and an SBOM for every version, so that I know what has changed and what is in the image.
 
 ## 0.4.3 (2026-12-22)
 
-- Favicon im Stil von firefly-ARC.
+- Favicon in the style of firefly-ARC.
 
 ## 0.4.2 (2026-12-22)
 
-- Auge als Favicon.
+- Eye as favicon.
 
 ## 0.4.1 (2026-12-22)
 
-- Die vier Phasen werden über der Tabelle und in den Details erklärt.
+- The four phases are explained above the table and in the details.
 
 ## 0.4.0 (2026-12-22)
 
-- Zwei Abteilungen melden je Ausschreibung zurück, ob sie anbieten wollen oder ablehnen. Die Klarnamen vergibt der Admin.
-- Helm-Chart und Argo-CD-Anwendung: Jeder neue Build wird automatisch ausgerollt.
+- For every tender, two departments report whether they want to bid or decline. The admin assigns the real names.
+- Helm chart and Argo CD application: every new build is rolled out automatically.
 
 ## 0.3.0 (2026-12-21)
 
-- Look von app-portal, Scheinwerfer im Hintergrund entfernt.
-- Image wird automatisch getestet und auf Docker Hub hochgeladen.
+- Look of app-portal, spotlights in the background removed.
+- The image is tested automatically and uploaded to Docker Hub.
 
 ## 0.2.0 (2026-12-21)
 
-- Tabelle der Ausschreibungen mit Status, Filter, Suche und den Phasen Forming, Storming, Norming und Performing.
-- Admin-Ansicht für eigene Felder und Testnutzer.
+- Table of tenders with status, filter, search and the phases Forming, Storming, Norming and Performing.
+- Admin view for custom fields and test users.

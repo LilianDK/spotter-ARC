@@ -25,7 +25,7 @@ export function confirmed(button, question) {
     disarm(button);
     return true;
   }
-  button.dataset.label = button.textContent;
+  button.dataset.label = Lang.source(button);
   button.textContent = question;
   button.addEventListener("blur", () => disarm(button), { once: true });
   return false;

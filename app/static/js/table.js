@@ -55,7 +55,7 @@ function customCell(f, value) {
   if (f.type === "boolean") return `<td>${value ? "Ja" : "Nein"}</td>`;
   if (f.type === "number") return `<td class="nowrap num">${showNumber(value)}</td>`;
   if (f.type === "date") return `<td class="nowrap">${showDate(value)}</td>`;
-  return `<td>${esc(value)}</td>`;
+  return `<td translate="no">${esc(value)}</td>`;
 }
 
 // Vier Striche, gefüllt bis zur aktuellen Phase
@@ -86,7 +86,7 @@ const verdictTag = (t) => (["RFI", "RFP"].includes(lightOf(t)?.verdict) ? `<span
 
 function row(t) {
   return `<tr data-id="${esc(t.id)}" class="${t.id === state.selectedId ? "selected" : ""}">
-    <td class="title"><button type="button">${esc(t.title)}</button>${t.example ? ' <span class="tag">Beispiel</span>' : ""}
+    <td class="title"><button type="button" translate="no">${esc(t.title)}</button>${t.example ? ' <span class="tag">Beispiel</span>' : ""}
       <span class="sub">${verdictTag(t)}${esc(t.client)}</span></td>
     ${riskCell(t)}
     <td><span class="state ${t.status}">${STATUS[t.status]}</span><span class="sub nowrap">entdeckt ${showDate(t.discovered)}</span></td>

@@ -1,26 +1,26 @@
 # spotter-ARC
 
-Übersicht der Ausschreibungen, die gerade entdeckt und für ein Angebot (Bid) evaluiert werden, mit Analyse der Unterlagen durch ein lokales LLM.
-Die Technik folgt quackflow-F14, der Look app-portal (nur dunkel). **Prototyp (0.7.0).**
+Overview of the tenders that are currently being discovered and evaluated for a bid, with analysis of the documents by a local LLM.
+The technology follows quackflow-F14, the look app-portal (dark only). **Prototype.**
 
 ```
-Browser ──► app (FastAPI, :8766) ──► extractor (:8001)   Unterlagen → Text mit Fundstelle
-                     ├────────────► lokales LLM /v1/chat/completions und /v1/embeddings
-                     └────────────► reranker (llama.cpp, :8080, optional)   Treffer im Chat neu sortieren
+Browser ──► app (FastAPI, :8766) ──► extractor (:8001)   documents → text with location
+                     ├────────────► local LLM /v1/chat/completions and /v1/embeddings
+                     └────────────► reranker (llama.cpp, :8080, optional)   re-sort matches in the chat
 ```
 
-## Start
+## Getting started
 
 ```bash
-docker login dhi.io            # einmalig, mit einem kostenlosen Docker-Konto
+docker login dhi.io            # once, with a free Docker account
 docker compose up -d --build   # http://localhost:8766
 ```
 
-Die Basis-Images sind [Docker Hardened Images](https://docs.docker.com/dhi/) von `dhi.io`. Die Container laufen ohne Root-Rechte. Unter
-Linux ohne Docker Desktop deshalb `APP_USER=<uid>:<gid>` in die `.env` schreiben, passend zum Besitzer von `data/`, sonst kann die App
-dort nicht speichern. Dateien einer Version vor 0.11.0 gehören noch root: `sudo chown -R <uid>:<gid> data`.
+The base images are [Docker Hardened Images](https://docs.docker.com/dhi/) from `dhi.io`. The containers run without root rights. On
+Linux without Docker Desktop, therefore write `APP_USER=<uid>:<gid>` into `.env`, matching the owner of `data/`, otherwise the app
+cannot save there. Files of a version before 0.11.0 still belong to root: `sudo chown -R <uid>:<gid> data`.
 
-Ohne Docker:
+Without Docker:
 
 ```bash
 pip install -r requirements-dev.txt
@@ -28,123 +28,135 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-Für die Analyse zusätzlich in die `.env`: `LLM_BASE_URL` (mit `/v1` am Ende), `LLM_MODEL` und bei Bedarf `LLM_API_KEY`. Ohne Docker läuft
-der Extractor getrennt: `(cd extractor && uvicorn main:app --port 8001)`. `tools/mock_llm.py` ersetzt das LLM beim Ausprobieren.
+For the analysis, also put into `.env`: `LLM_BASE_URL` (with `/v1` at the end), `LLM_MODEL` and, if needed, `LLM_API_KEY`. Without Docker
+the extractor runs separately: `(cd extractor && uvicorn main:app --port 8001)`. `tools/mock_llm.py` replaces the LLM for trying things out.
 
-## Analyse der Unterlagen
+## Languages
 
-Der Bereich **Analyse** stammt aus [probe-ARC](https://github.com/LilianDK/probe-ARC), dort sind Ablauf und Grenzen ausführlich beschrieben. In spotter-ARC gilt:
+The interface is available in German and English, on the overview and in the analysis. The button in the header shows the language you can switch
+to (“EN” or “DE”). The browser remembers the choice for all pages; without one, the app starts in German. Switching keeps everything that has been typed.
 
-- Der Code liegt in `app/analysis/` und `app/static/analyse/`, alle Aufrufe unter `/api/analyse`.
-- „Nur sehen“ liest Auswertungen und stellt Fragen im Chat. „Sehen und anlegen“ wertet Unterlagen aus. Prompts ändern und löschen darf nur der Admin.
-- Gespeichert wird unter `analyse/` im Datenordner: Prompts, Legal-Einwände, Berichte und Auswertungen samt ausgelesenem Text, im Klartext und sichtbar
-  für alle Nutzer. Die Originaldateien werden nicht gespeichert.
-- Eine Auswertung gehört zu höchstens einer Ausschreibung (`analysis_id`). Neue Unterlagen ersetzen sie, Haken und Notizen bleiben.
-- **Risiko-Ampel:** Die KI stuft einzelne Ziffern ein und erkennt Themen. Die Farbe rechnet `app/analysis/risk.py` ohne KI aus, nach den
-  Regeln unter `#admin-ampel`. Es gilt die erste, die zutrifft: Rot, Gelb, Grün. Grenzwerte wirken sofort, Stufen und neue Themen erst ab
-  der nächsten Auswertung. Fehlt etwas an der Prüfung, gibt es kein Grün. Erwartete Einsprüche von Legal zählen nicht mit.
-- Eine laufende Auswertung bricht ab, wenn der Tab geschlossen oder neu geladen wird.
-- Der Chat braucht ein Embedding-Modell, bei Ollama einmal `ollama pull bge-m3`. Ohne es sucht er nur nach Stichwörtern.
-- Stellschrauben für den Chat stehen in [`steering.toml`](charts/spotter-arc/steering.toml), Adresse und Modell der KI in den Helm-Values unter `llm`.
-- Ergebnisse stammen von einem Sprachmodell. Es kann Klauseln übersehen und ersetzt keine Rechtsberatung.
+- The switch covers the interface, the messages of the server, numbers and dates.
+- Tenders, notes, custom fields, prompts and everything the AI wrote stay as they are. Management reports and downloaded files stay in German.
 
-### Daten aus probe-ARC übernehmen
+German is the language in the code. The English texts are in `app/static/js/lang-en.js` (German text → English text), and `app/static/js/lang.js`
+applies them to the page. Elements with `translate="no"` are never translated. `tests/test_lang.py` fails if a text of the pages or a message of the
+server has no English version.
 
-Einmalig, sobald Version 0.8.0 läuft. Übernommen werden Prompts, Legal-Einwände, Berichte und Auswertungen. Vorhandenes in spotter-ARC
-bleibt unverändert, probe-ARC wird nur gelesen. Danach lassen sich die Auswertungen auf ihrer Seite einer Ausschreibung zuordnen.
+## Analysis of the documents
+
+The **Analysis** area comes from [probe-ARC](https://github.com/LilianDK/probe-ARC), where sequence and limits are described in detail. In spotter-ARC the following applies:
+
+- The code is in `app/analysis/` and `app/static/analyse/`, all calls are under `/api/analyse`.
+- “View only” reads evaluations and asks questions in the chat. “View and create” evaluates documents. Only the admin may change prompts and delete.
+- Data is stored under `analyse/` in the data folder: prompts, legal objections, reports and evaluations including the extracted text, in plain text and visible
+  to all users. The original files are not stored.
+- An evaluation belongs to at most one tender (`analysis_id`). New documents replace it, ticks and notes stay.
+- **Risk traffic light:** The AI rates individual clauses and recognises topics. `app/analysis/risk.py` calculates the colour without AI, using the
+  rules under `#admin-ampel`. The first one that applies counts: red, yellow, green. Thresholds take effect immediately, levels and new topics only from
+  the next evaluation. If something is missing from the review, there is no green. Expected objections from Legal do not count.
+- A running evaluation stops when the tab is closed or reloaded.
+- The chat needs an embedding model; with Ollama, run `ollama pull bge-m3` once. Without it, the chat only searches by keywords.
+- Settings for the chat are in [`steering.toml`](charts/spotter-arc/steering.toml), address and model of the AI in the Helm values under `llm`.
+- Results come from a language model. It can overlook clauses and does not replace legal advice.
+
+### Taking over data from probe-ARC
+
+Once, as soon as version 0.8.0 is running. Prompts, legal objections, reports and evaluations are taken over. Existing data in spotter-ARC
+stays unchanged, probe-ARC is only read. Afterwards the evaluations can be assigned to a tender on their page.
 
 ```bash
 kubectl exec -n probe-arc deploy/probe-arc-app -- tar -c -C /data . \
   | kubectl exec -i -n spotter-arc deploy/spotter-arc-app -- python -m analysis.takeover
 ```
 
-Eine Risiko-Ampel bekommen übernommene Auswertungen erst, wenn ihre Unterlagen neu ausgewertet werden.
+Evaluations taken over only get a risk traffic light when their documents are evaluated again.
 
 ## Docker Hub
 
-Der Workflow `.github/workflows/docker-hub.yml` testet und baut bei jedem Push auf `main` und lädt die Images
-`<benutzer>/spotter-arc` und `<benutzer>/spotter-arc-extractor` hoch (Tags `latest` und `sha-…`, bei Git-Tags wie `v1.0.0` auch `1.0.0`). Dafür einmalig das Secret
-`DOCKERHUB_TOKEN` unter *Settings > Secrets and variables > Actions* anlegen. Der Benutzername steht im Workflow (`DOCKERHUB_USER`).
-Mit demselben Token holt der Workflow die gehärteten Basis-Images von `dhi.io`. Pull Requests aus Forks haben darauf keinen Zugriff, dort
-laufen nur die Tests.
+The workflow `.github/workflows/docker-hub.yml` tests and builds on every push to `main` and uploads the images
+`<user>/spotter-arc` and `<user>/spotter-arc-extractor` (tags `latest` and `sha-…`, with Git tags such as `v1.0.0` also `1.0.0`). For this, create the secret
+`DOCKERHUB_TOKEN` once under *Settings > Secrets and variables > Actions*. The user name is in the workflow (`DOCKERHUB_USER`).
+With the same token the workflow gets the hardened base images from `dhi.io`. Pull requests from forks have no access to it; only the tests
+run there.
 
-Fertiges Image starten:
+Start the finished image:
 
 ```bash
-docker run -d -p 8766:8000 -e DATA_DIR=/data -e LOGIN=false -v spotter-data:/data <benutzer>/spotter-arc:latest
+docker run -d -p 8766:8000 -e DATA_DIR=/data -e LOGIN=false -v spotter-data:/data <user>/spotter-arc:latest
 ```
 
-Das Image läuft als Benutzer `nonroot` (65532) und hat weder Shell noch apt, enthält aber pip aus dem Basis-Image. Ein Volume aus einer Version vor 0.11.0 einmal
-freigeben: `docker run --rm -v spotter-data:/data alpine chown -R 65532:65532 /data`.
+The image runs as the user `nonroot` (65532) and has neither a shell nor apt, but contains pip from the base image. Release a volume from a version before 0.11.0
+once: `docker run --rm -v spotter-data:/data alpine chown -R 65532:65532 /data`.
 
-## Release Notes
+## Release notes
 
-Neue Funktionen und Korrekturen je Version stehen in [`CHANGELOG.md`](CHANGELOG.md) und, zusammen mit der SBOM, unter *Releases* auf
-GitHub. Ein Test schlägt fehl, wenn zur Version in `app/VERSION` der Abschnitt fehlt.
+New features and corrections of every version are in [`CHANGELOG.md`](CHANGELOG.md) and, together with the SBOM, under *Releases* on
+GitHub. A test fails if the section for the version in `app/VERSION` is missing.
 
 ## SBOM
 
-Die SBOM (Software Bill of Materials) listet alle Pakete im Image mit Version und Lizenz, im Format SPDX. Sie entsteht bei jedem
-Build automatisch: für beide Architekturen am Image auf Docker Hub, dazu für `linux/amd64` als Datei
-[`sbom/spotter-arc.spdx.json`](sbom/spotter-arc.spdx.json), für den Extractor als `sbom/spotter-arc-extractor.spdx.json`. Vom Image lesen:
+The SBOM (software bill of materials) lists all packages in the image with version and licence, in SPDX format. It is created automatically
+with every build: for both architectures on the image on Docker Hub, and for `linux/amd64` also as the file
+[`sbom/spotter-arc.spdx.json`](sbom/spotter-arc.spdx.json), for the extractor as `sbom/spotter-arc-extractor.spdx.json`. To read it from the image:
 
 ```bash
-docker buildx imagetools inspect <benutzer>/spotter-arc:latest --format '{{ json (index .SBOM "linux/amd64").SPDX }}'
+docker buildx imagetools inspect <user>/spotter-arc:latest --format '{{ json (index .SBOM "linux/amd64").SPDX }}'
 ```
 
-Direkte Python-Abhängigkeiten stehen in `app/requirements.in`, alle genauen Versionen in der daraus erzeugten `app/requirements.txt`.
+Direct Python dependencies are in `app/requirements.in`, all exact versions in the `app/requirements.txt` generated from it.
 
-## Kubernetes mit Helm und Argo CD
+## Kubernetes with Helm and Argo CD
 
-Push auf `main` → Tests → Image auf Docker Hub → Tag in [`values-prod.yaml`](charts/spotter-arc/values-prod.yaml) → Argo CD synct.
-Werte für das Formular in Argo CD:
+Push to `main` → tests → image on Docker Hub → tag in [`values-prod.yaml`](charts/spotter-arc/values-prod.yaml) → Argo CD syncs.
+Values for the form in Argo CD:
 
-| Feld | Wert |
+| Field | Value |
 |---|---|
 | Repository URL | `https://github.com/LilianDK/spotter-ARC` |
 | Revision | `main` |
 | Path | `charts/spotter-arc` |
 | Cluster URL | `https://kubernetes.default.svc` |
-| Namespace | derselbe, in dem HTTPRoute und ListenerSet der Plattform liegen |
+| Namespace | the same one that contains HTTPRoute and ListenerSet of the platform |
 | Helm → Values Files | `values-prod.yaml` |
 
-Die App läuft im Cluster ohne Anmeldung (`auth.login: false` in `values-prod.yaml`). Soll sie wieder an sein, dort `true` eintragen und
-vorher im selben Namespace das Secret mit den Zugangsdaten anlegen. Fehlt es dann, kommt niemand hinein. Nach einer Änderung am Secret
-den Pod neu starten.
+In the cluster the app runs without a sign-in (`auth.login: false` in `values-prod.yaml`). To switch it on again, enter `true` there and
+first create the secret with the credentials in the same namespace. If it is then missing, nobody gets in. Restart the pod after a change to the
+secret.
 
 ```bash
-kubectl create secret generic spotter-arc-auth -n <namespace> --from-literal=admin-password='<eigenes Passwort>'
+kubectl create secret generic spotter-arc-auth -n <namespace> --from-literal=admin-password='<your own password>'
 ```
 
-Braucht die KI einen Schlüssel oder soll Langfuse mitlaufen, kommt ein zweites Secret `spotter-arc-ai` mit `LLM_API_KEY`, `EMBED_API_KEY`,
-`RERANK_API_KEY`, `LANGFUSE_PUBLIC_KEY` und `LANGFUSE_SECRET_KEY` dazu, jeweils nur bei Bedarf.
+If the AI needs a key or Langfuse should run as well, a second secret `spotter-arc-ai` is added with `LLM_API_KEY`, `EMBED_API_KEY`,
+`RERANK_API_KEY`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`, each only if needed.
 
-Von außen erreichbar wird die App über eine HTTPRoute der Plattform auf den Service `spotter-arc` (Port 80).
-Nennt die Route bei `backendRefs` keinen Namespace, muss der Service im selben Namespace liegen wie die Route.
-Unter einem Unterpfad (z. B. `/spotter`) läuft die App, wenn die Route das Präfix entfernt (`URLRewrite` auf `/`).
-Die Daten liegen auf einem PVC, deshalb läuft genau ein Pod. Das PVC bleibt erhalten, wenn die App gelöscht wird.
-Im Cluster laufen die Container wie bisher als Benutzer 10001 (`charts/spotter-arc/templates/_helpers.tpl`), vorhandene Daten bleiben
-lesbar. `kubectl exec … sh` geht nicht mehr, zum Nachsehen dient `kubectl debug`.
+The app is reachable from outside through an HTTPRoute of the platform to the service `spotter-arc` (port 80).
+If the route names no namespace in `backendRefs`, the service must be in the same namespace as the route.
+The app runs under a subpath (e.g. `/spotter`) if the route removes the prefix (`URLRewrite` to `/`).
+The data is on a PVC, so exactly one pod runs. The PVC is kept when the app is deleted.
+In the cluster the containers run as user 10001 as before (`charts/spotter-arc/templates/_helpers.tpl`), and existing data stays
+readable. `kubectl exec … sh` no longer works; use `kubectl debug` to look inside.
 
-## Stand
+## Current state
 
-- Status: Entdeckt, In Evaluierung, Bid, No-Bid. Die Ansicht „Aktuell“ zeigt die ersten beiden.
-- Phase je Ausschreibung: Forming, Storming, Norming, Performing (nach Tuckman), unabhängig vom Status.
-  Die Erklärungen dazu stehen in `app/static/js/state.js` (`PHASE_HELP`).
-- Zwei Abteilungen melden je Ausschreibung zurück, ob sie anbieten wollen oder ablehnen (sonst „Offen“). Alle sehen beide
-  Antworten, ändern darf sie nur die eigene Abteilung oder der Admin. Der Status der Ausschreibung bleibt davon unberührt.
-  Die Klarnamen vergibt der Admin, sie stehen nur im Datenordner und nie im Code oder Image.
-- Admin-Ansicht (`#admin`): Namen der Abteilungen, eigene Felder vom Typ Text, Zahl, Datum, Ja/Nein oder Auswahl, Testnutzer und die Regeln der Risiko-Ampel.
-- **Ohne Anmeldung (Prototyp):** Mit `LOGIN=false`, so läuft die App im Cluster und mit Docker Compose, kann jeder, der die Adresse
-  erreicht, alles lesen, ändern und löschen. Den Zugang muss dann das Netz begrenzen.
-- **Mit Anmeldung:** Ist `LOGIN` nicht `false`, ist ohne Anmeldung nichts lesbar. „Admin“ meldet sich mit `ADMIN_PASSWORD` an und vergibt den Testnutzern
-  Passwörter. Anmeldungen gelten 12 Stunden und enden bei jedem Neustart. Noch keine zentrale Anmeldung über app-portal.
-- Rechte: „Nur sehen“ darf lesen und für die eigene Abteilung antworten. „Sehen und anlegen“ darf zusätzlich Ausschreibungen anlegen und
-  ändern sowie Felder anlegen. Alles andere, auch Löschen, darf nur der Admin. Er kann die Rechte über „Ansicht als“ ausprobieren.
-- Andere Systeme legen Ausschreibungen mit `POST /api/tenders` und dem Header `Authorization: Bearer <INTAKE_TOKEN>` an. Der Schlüssel
-  steht im Secret unter `intake-token` und erlaubt nur diesen einen Aufruf. Ohne Anmeldung wird er nicht geprüft.
-- „Datei aus probe-ARC“ legt aus einer dort heruntergeladenen Datei (ab probe-ARC 0.16.0) eine Ausschreibung an. Eine direkte Verbindung ist nicht nötig.
-  Gibt es den Titel schon, wird nichts angelegt.
-- Einträge werden von Hand gepflegt und in `data/*.json` gespeichert.
-- Beim ersten Start erscheinen erfundene, als „Beispiel“ gekennzeichnete Einträge.
-- Noch nicht enthalten: Anbindung an eine Datenquelle, zentrale Anmeldung.
+- Status: Discovered, Under evaluation, Bid, No-Bid. The view “Current” shows the first two.
+- Phase of every tender: Forming, Storming, Norming, Performing (after Tuckman), independent of the status.
+  The explanations are in `app/static/js/state.js` (`PHASE_HELP`).
+- For every tender, two departments report whether they want to bid or decline (otherwise “Open”). Everyone sees both
+  answers, but only the department itself or the admin may change them. The status of the tender is not affected.
+  The admin assigns the real names; they are only in the data folder and never in the code or image.
+- Admin view (`#admin`): names of the departments, custom fields of type text, number, date, yes/no or selection, test users and the rules of the risk traffic light.
+- **Without sign-in (prototype):** With `LOGIN=false`, which is how the app runs in the cluster and with Docker Compose, anyone who can reach the address
+  can read, change and delete everything. Access must then be limited by the network.
+- **With sign-in:** If `LOGIN` is not `false`, nothing can be read without signing in. “Admin” signs in with `ADMIN_PASSWORD` and assigns passwords
+  to the test users. Sign-ins last 12 hours and end with every restart. There is no central sign-in through app-portal yet.
+- Rights: “View only” may read and answer for its own department. “View and create” may also create and
+  change tenders and create fields. Everything else, including deleting, is reserved for the admin, who can try out the rights with “View as”.
+- Other systems create tenders with `POST /api/tenders` and the header `Authorization: Bearer <INTAKE_TOKEN>`. The key
+  is in the secret under `intake-token` and allows only this one call. Without sign-in it is not checked.
+- “File from probe-ARC” creates a tender from a file downloaded there (probe-ARC 0.16.0 or later). A direct connection is not necessary.
+  If the title already exists, nothing is created.
+- Entries are maintained by hand and stored in `data/*.json`.
+- At the first start, fictitious entries marked as “Example” appear.
+- Not included yet: connection to a data source, central sign-in.

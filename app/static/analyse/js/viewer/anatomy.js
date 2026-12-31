@@ -1,5 +1,5 @@
 // Reiter „Anatomie“: je Teil Zusammenfassung, Deutung, kritische Ziffern und Bieterfragen
-import { $, count, errorHtml, esc } from "../dom.js";
+import { asIs, $, count, errorHtml, esc } from "../dom.js";
 import { state } from "../state.js";
 import { hint, label, passage, place, points, refs } from "./html.js";
 
@@ -23,15 +23,15 @@ const CLAUSE_LISTS = [
 ];
 
 const measuresHtml = (f) => (f.measures.length
-  ? `<span class="finding">Handlungsmöglichkeiten:</span>${f.measures.map((m) => `<span class="measure">${m.kind ? `<b>${esc(m.kind)}:</b> ` : ""}${esc(m.text)}</span>`).join("")}`
+  ? `<span class="finding">Handlungsmöglichkeiten:</span>${f.measures.map((m) => `<span class="measure">${m.kind ? `<b>${esc(m.kind)}:</b> ` : ""}${asIs(m.text)}</span>`).join("")}`
   : "");
 
 const precedentsHtml = (f) => (f.precedents || []).map((x) => `<span class="sub">Früher beanstandet (${esc(x.organisation)}, ${esc(place(x))}): „${esc(x.quote)}“</span>`).join("");
 
 const clauseHtml = (t, p, { list, risk }, f, i) => `<button class="evidence risk-${f.risk}" type="button" data-finding="${esc(p.id)}" data-list="${list}" data-index="${i}">
-    <span class="risk">${risk} ${f.risk}</span> <strong>${esc([f.clause, f.topic].filter(Boolean).join(" · "))}</strong>
-    <q>${esc(f.quote)}</q><span class="source">[${f.sources[0]}] ${esc(place(passage(t, f.sources[0])))}</span>
-    ${f.objection ? `<span class="finding">Erwarteter Einwand: ${esc(f.objection)}</span>` : ""}<span class="finding">${f.objection ? "Risiko: " : ""}${esc(f.issue)}</span>
+    <span class="risk">${risk} ${f.risk}</span> <strong translate="no">${esc([f.clause, f.topic].filter(Boolean).join(" · "))}</strong>
+    <q translate="no">${esc(f.quote)}</q><span class="source">[${f.sources[0]}] ${esc(place(passage(t, f.sources[0])))}</span>
+    ${f.objection ? `<span class="finding">Erwarteter Einwand: ${asIs(f.objection)}</span>` : ""}<span class="finding">${f.objection ? "Risiko: " : ""}${asIs(f.issue)}</span>
     ${measuresHtml(f)}${precedentsHtml(f)}</button>`;
 
 function clausesHtml(t, p, kind) {
@@ -46,8 +46,8 @@ function clausesHtml(t, p, kind) {
 function questionsHtml(t, p) {
   if (!p.questions) return label("Bieterfragen") + hint(t.running ? "werden noch formuliert …" : "Der Fragenkatalog konnte nicht erstellt werden.");
   if (!p.questions.length) return label("Bieterfragen") + hint("Keine offenen Fragen gefunden.");
-  return `${label(`Bieterfragen (${p.questions.length})`)}<ol>${p.questions.map((q) => `<li><strong>${esc(q.question)}</strong>
-    <span class="question-why">${esc([q.topic, q.issue].filter(Boolean).join(": "))} ${refs(t, q)}</span></li>`).join("")}</ol>`;
+  return `${label(`Bieterfragen (${p.questions.length})`)}<ol>${p.questions.map((q) => `<li><strong translate="no">${esc(q.question)}</strong>
+    <span class="question-why">${asIs([q.topic, q.issue].filter(Boolean).join(": "))} ${refs(t, q)}</span></li>`).join("")}</ol>`;
 }
 
 // ---------- Teile ----------
@@ -72,7 +72,7 @@ function partTools(t, p) {
 }
 
 const passageHtml = (p) => `<button class="evidence minor" type="button" data-passage="${p.number}">
-  <span class="source">[${p.number}] ${esc(place(p))}</span><q>${esc(p.text.length > 240 ? `${p.text.slice(0, 240)} …` : p.text)}</q></button>`;
+  <span class="source">[${p.number}] ${esc(place(p))}</span><q translate="no">${esc(p.text.length > 240 ? `${p.text.slice(0, 240)} …` : p.text)}</q></button>`;
 
 export function anatomyHtml(t) {
   if (!t.parts.length) return hint(t.running ? "Die Zerlegung beginnt nach der Einstufung." : "Keine Zerlegung vorhanden.");

@@ -7,7 +7,7 @@ import { hint, label, place } from "./html.js";
 const withRefs = (text) => esc(text).replace(/\[(\d+)\]/g, '<button class="ref" type="button" data-evidence="$1">[$1]</button>');
 
 const evidenceHtml = (e) => `<button class="evidence${e.key ? "" : " minor"}" type="button" data-evidence="${e.number}">
-    <span class="source">[${e.number}] ${esc(place(e))}</span><q>${esc(e.quote)}</q><span class="sub">spricht für ${e.direction}: ${esc(e.reason)}</span></button>`;
+    <span class="source">[${e.number}] ${esc(place(e))}</span><q translate="no">${esc(e.quote)}</q><span class="sub">spricht für ${e.direction}: ${esc(e.reason)}</span></button>`;
 
 const evidenceList = (title, list) => (list.length ? label(title) + list.map(evidenceHtml).join("") : "");
 
