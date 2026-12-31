@@ -15,29 +15,29 @@ class Definitions(BaseModel):
     """Wann die KI eine einzelne Ziffer als hoch, mittel oder niedrig einstuft."""
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    hoch: str = Field("Kann das Projekt wirtschaftlich gefährden oder ein Angebot ausschließen.", min_length=1, max_length=1000)
-    mittel: str = Field("Sollte verhandelt oder geklärt werden.", min_length=1, max_length=1000)
-    niedrig: str = Field("Ungünstig, aber üblich.", min_length=1, max_length=1000)
+    hoch: str = Field("Kann das Projekt wirtschaftlich gefährden oder ein Angebot ausschließen.", min_length=1, max_length=1000)  # wann eine Ziffer als hoch gilt
+    mittel: str = Field("Sollte verhandelt oder geklärt werden.", min_length=1, max_length=1000)  # wann eine Ziffer als mittel gilt
+    niedrig: str = Field("Ungünstig, aber üblich.", min_length=1, max_length=1000)  # wann eine Ziffer als niedrig gilt
 
 
 class Topic(BaseModel):
     """Thema, das die Ampel anhebt, egal wie die KI die Ziffer einstuft."""
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    name: str = Field(min_length=1, max_length=200)
-    level: Literal["hoch", "mittel"]
+    name: str = Field(min_length=1, max_length=200)  # Name des Themas, z. B. "Haftung ohne Obergrenze"
+    level: Literal["hoch", "mittel"]  # so hoch steht die Ampel mindestens, hoch = Rot, mittel = Gelb
 
 
 Count = Annotated[int, Field(ge=1, le=999)]
 
 
 class RulesIn(BaseModel):
-    definitions: Definitions = Field(default_factory=Definitions)
+    definitions: Definitions = Field(default_factory=Definitions)  # Beschreibung der drei Risikostufen für die KI
     topics: list[Topic] = Field(max_length=30, default_factory=lambda: [
         Topic(name="Haftung ohne Obergrenze", level="hoch"),
         Topic(name="Vertragsstrafe ohne Obergrenze", level="hoch"),
         Topic(name="Preisbindung über mehr als zwei Jahre", level="mittel"),
-    ])
+    ])  # Themen, die die Ampel anheben
     red_high: Count = 1        # Rot ab so vielen Ziffern mit Risiko hoch
     red_medium: Count = 5      # Rot ab so vielen Ziffern mit Risiko mittel
     yellow_medium: Count = 1   # Gelb ab so vielen Ziffern mit Risiko mittel

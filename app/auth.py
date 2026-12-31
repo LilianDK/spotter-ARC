@@ -65,8 +65,8 @@ def _check_password(name: str, password: str) -> StoredUser | None:
 # ---------- Anmeldungen ----------
 @dataclass
 class Session:
-    user_id: str
-    expires: float
+    user_id: str  # Kennung des angemeldeten Nutzers
+    expires: float  # Ablauf der Anmeldung, gemessen mit time.monotonic()
 
 
 _sessions: dict[str, Session] = {}

@@ -21,9 +21,9 @@ HEADING_STYLES = ("heading", "berschrift", "überschrift", "title", "titel")   #
 @dataclass
 class Extracted:
     """Ausgelesener Text: Abschnitte als {"label": Fundstelle, "text"}. Kommentare und Seitenzahl gibt es nur bei PDF."""
-    sections: list[dict]
-    comments: list[dict] = field(default_factory=list)
-    page_count: int | None = None
+    sections: list[dict]  # Abschnitte des Dokuments mit Fundstelle und Text
+    comments: list[dict] = field(default_factory=list)  # Anmerkungen aus dem PDF mit Fundstelle und Text
+    page_count: int | None = None  # Zahl der Seiten
 
 
 @app.get("/health")

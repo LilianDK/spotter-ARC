@@ -11,21 +11,21 @@ log = logging.getLogger("spotter-arc.steering")
 
 @dataclass(frozen=True)
 class Steering:
-    chars_per_token: float = 3.5
-    chunk_tokens: int = 400
-    overlap_tokens: int = 60
+    chars_per_token: float = 3.5  # geschätzte Zeichen je Token, damit rechnet die App Token in Text um
+    chunk_tokens: int = 400  # Länge eines Chunks in Token
+    overlap_tokens: int = 60  # so viele Token vom Ende eines Chunks stehen auch am Anfang des nächsten
     embedding_weight: float = 0.5   # Rest: BM25
-    rerank_chunks: int = 20
-    top_chunks: int = 8
-    opening_tokens: int = 300
-    part_filter: bool = True
-    min_certainty: float = 0.6
-    min_chunks: int = 3
-    min_share: float = 0.2
-    context_tokens: int = 3500
+    rerank_chunks: int = 20  # so viele Chunks der hybriden Suche sortiert der Reranker neu
+    top_chunks: int = 8  # so viele der besten Chunks gehen danach an das Sprachmodell
+    opening_tokens: int = 300  # so viele Token vom Anfang der Unterlagen gehen immer mit, 0 = aus
+    part_filter: bool = True  # nur in den Teilen der RFx-Anatomie suchen, die zur Frage passen
+    min_certainty: float = 0.6  # ab dieser Sicherheit (0 bis 1) zählt ein erkannter Teil
+    min_chunks: int = 3  # bleiben weniger Chunks übrig, wird überall gesucht
+    min_share: float = 0.2  # ab diesem Textanteil (0 bis 1) gehört ein Chunk zu einem Teil
+    context_tokens: int = 3500  # höchstens so viele Token aus den Unterlagen je Frage
     answer_tokens: int = 0       # 0 = keine Grenze
-    history_turns: int = 3
-    problems: tuple[str, ...] = ()
+    history_turns: int = 3  # so viele frühere Fragen und Antworten kennt die KI
+    problems: tuple[str, ...] = ()  # Meldungen zu ungültigen Werten in der Steering-Datei
 
     def chars(self, tokens: int) -> int:
         return int(tokens * self.chars_per_token)
