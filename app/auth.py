@@ -159,17 +159,19 @@ def require_editor(user: CurrentUser) -> None:
         raise HTTPException(403, "Dieser Nutzer darf nur sehen.")
 
 
-def require_intake(request: Request, authorization: Annotated[str, Header()] = "", x_test_user: Annotated[str | None, Header()] = None) -> None:
-    """Ausschreibungen anlegen: Nutzer mit Recht oder ein anderes System mit INTAKE_TOKEN."""
+def require_intake(request: Request, authorization: Annotated[str, Header()] = "", x_test_user: Annotated[str | None, Header()] = None) -> str:
+    """Ausschreibungen anlegen: Nutzer mit Recht oder ein anderes System mit INTAKE_TOKEN. Antwort: wer es war."""
     expected = os.getenv("INTAKE_TOKEN", "")
     if authorization and login_enabled():
         if not expected or not hmac.compare_digest(authorization.encode(), f"Bearer {expected}".encode()):
             raise HTTPException(401, "Der Zugangsschlüssel stimmt nicht.")
-        return
-    require_editor(current_user(logged_in(request), x_test_user))
+        return "API"
+    user = current_user(logged_in(request), x_test_user)
+    require_editor(user)
+    return user.name
 
 
 LOGIN_REQUIRED = [Depends(logged_in)]
 ADMIN_ONLY = [Depends(require_admin)]
 EDITORS = [Depends(require_editor)]
-INTAKE = [Depends(require_intake)]
+IntakeName = Annotated[str, Depends(require_intake)]

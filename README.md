@@ -37,11 +37,25 @@ The interface is available in German and English, on the overview and in the ana
 to (“EN” or “DE”). The browser remembers the choice for all pages; without one, the app starts in German. Switching keeps everything that has been typed.
 
 - The switch covers the interface, the messages of the server, numbers and dates.
-- Tenders, notes, custom fields, prompts and everything the AI wrote stay as they are. Management reports and downloaded files stay in German.
+- Notes and custom text fields are translated in both directions, see below. Titles, names, prompts and everything the AI wrote stay as they are. Management reports and downloaded files stay in German.
 
 German is the language in the code. The English texts are in `app/static/js/lang-en.js` (German text → English text), and `app/static/js/lang.js`
 applies them to the page. Elements with `translate="no"` are never translated. `tests/test_lang.py` fails if a text of the pages or a message of the
 server has no English version.
+
+### Translation of the entries
+
+In what people enter, German and English have equal rank. Whoever changes a text in one language makes it the source, and the connected LLM overwrites the other version in the background. A translation never starts another one.
+
+- **Fields:** the note of a tender, custom fields of the type “Text” and the notes in the worklist of an analysis. Entries of fewer than three words are the same in both languages.
+- **Not translated:** titles, clients, sources, people, names of fields and departments, options, uploaded documents, everything the AI wrote, criteria, anatomy, rules of the risk light and prompts, and the chat, because a delay there would disturb the conversation.
+- **Storage:** the app stores the wording someone wrote. The translation is only for display.
+- **Without a model:** the text is saved, both languages show the original, and the page says “Übersetzung ausstehend” (translation pending). The app tries again after every save and every 5 minutes. Texts from before this function count as German and are translated the same way.
+- **Check:** an answer that is empty, far too long or short, or that has lost a number is rejected, and the translation stays pending until the next restart or change.
+- **Lineage:** `data/translations.db` records source, translation, direction, time, model, prompt version and person of every translation. The pages show the list under “Übersetzungen” (translations), the API under `GET /api/tenders/{id}/translations` and `GET /api/analyse/opportunities/{id}/translations`, both only after login. The server log contains direction, model and prompt version, but neither texts nor IDs or names. If a tender or an analysis is deleted, its translations are deleted as well.
+- **API:** the header `X-Language: de` or `en` sets the language of these texts in requests and answers, without it German applies.
+
+The rules and the prompt are in `app/bilingual.py`, the storage is in `app/bilingual_texts.py`, and `app/translations.py` connects both to the data of the app.
 
 ## Analysis of the documents
 

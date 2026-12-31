@@ -227,6 +227,7 @@ window.LANG_EN = {
   "nicht erreichbar": "not reachable",
   "erreichbar": "reachable",
   // Chat
+  "Stellen Sie eine Frage zu den Unterlagen, zum Beispiel: Bis wann muss das Angebot vorliegen? Welche Referenzen werden verlangt? Gibt es eine Obergrenze für die Haftung?": "Ask a question about the documents, for example: By when must the bid be submitted? Which references are required? Is there an upper limit on liability?",
   "Stellen Sie eine Frage zu den Unterlagen, zum Beispiel: Bis wann muss das Angebot vorliegen?": "Ask a question about the documents, for example: By when must the bid be submitted?",
   "Welche Referenzen werden verlangt? Gibt es eine Obergrenze für die Haftung?": "Which references are required? Is there a cap on liability?",
   "Suchen in": "Search in",
@@ -519,6 +520,16 @@ window.LANG_EN = {
   "„{a}“ ist nicht richtig ausgefüllt.": "“{a}” is not filled in correctly.",
   "Dieser Nutzer darf nur für die eigene Abteilung antworten.": "This user can only answer for their own department.",
   "Diese Ausschreibung gibt es nicht mehr.": "This tender no longer exists.",
+  // Übersetzung der Eingaben
+  "Notiz und eigene Textfelder sind hier englisch. Was Sie ändern, wird ins Deutsche übersetzt und ersetzt dort die bisherige Fassung.": "Note and custom text fields are in English. What you change is translated into German and replaces the previous German version.",
+  "Notiz und eigene Textfelder sind hier deutsch. Was Sie ändern, wird ins Englische übersetzt und ersetzt dort die bisherige Fassung.": "Note and custom text fields are in German. What you change is translated into English and replaces the previous English version.",
+  "Übersetzungen": "Translations",
+  "Übersetzung ausstehend: 1 Text": "Translation pending: 1 text",
+  "Übersetzung ausstehend: {n} Texte": "Translation pending: {n} texts",
+  "Version der Anweisung": "Prompt version",
+  "Eingegeben von": "Entered by",
+  "Die Notizen auf dieser Seite stehen noch in der bisherigen Sprache, damit der Chat erhalten bleibt.": "The notes on this page are still in the previous language so that the chat is kept.",
+  "Seite neu laden": "Reload page",
   // Risiko-Ampel und Analyse in der Übersicht
   "Kritische Ziffern": "Critical clauses",
   "Kritische Ziffern ({n})": "Critical clauses ({n})",

@@ -13,7 +13,7 @@ from analysis.llm.overview import overview
 from analysis.models import (AssignRequest, ClassifyRequest, ExportRequest, MergeRequest, OverviewRequest, PartRequest, QuestionMergeRequest,
                              QuestionRequest, SignalRequest, TenderEntry)
 from analysis.storage import opportunities, settings
-from auth import EDITORS
+from auth import EDITORS, CurrentUser
 from models import Tender, TenderIn
 from store import TENDERS
 
@@ -98,13 +98,15 @@ async def create_overview(body: OverviewRequest):
 
 
 @router.post("/tender", status_code=201)
-def add_tender(body: TenderEntry) -> Tender:
-    """Ausschreibung in die Übersicht aufnehmen. Die Oberfläche ruft das nur auf, wenn OK gedrückt wurde."""
+def add_tender(body: TenderEntry, user: CurrentUser) -> Tender:
+    """Ausschreibung in die Übersicht aufnehmen. Die Oberfläche ruft das nur auf, wenn OK gedrückt wurde.
+
+    Die vorgeschlagene Notiz schreibt die KI auf Deutsch, sie gilt deshalb unabhängig von der Oberfläche als deutscher Text."""
     if any(t.title.casefold() == body.title.casefold() and not t.example for t in TENDERS.load()):
         raise HTTPException(409, "In der Übersicht gibt es schon eine Ausschreibung mit diesem Titel. Bitte dort prüfen oder den Titel ändern.")
     if body.analysis_id and not opportunities.exists(body.analysis_id):
         raise HTTPException(404, "Diese Auswertung gibt es nicht mehr.")
-    return tenders.add_tender(TenderIn(**body.model_dump(exclude={"analysis_id"})), body.analysis_id)
+    return tenders.add_tender(TenderIn(**body.model_dump(exclude={"analysis_id"})), body.analysis_id, user=user.name)
 
 
 @router.post("/export")

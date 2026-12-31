@@ -1,12 +1,15 @@
 // Alle Aufrufe an das Backend an einer Stelle
 import { state } from "./state.js";
 
+/** Sprache, in der die eingetragenen Texte geladen sind. In ihr gehen Änderungen zurück, auch wenn inzwischen umgeschaltet wurde. */
+export const texts = { language: Lang.current };
+
 let onLoggedOut = () => {};
 /** Wird gerufen, wenn das Backend eine Anmeldung verlangt. */
 export const whenLoggedOut = (callback) => { onLoggedOut = callback; };
 
 async function request(path, method = "GET", data) {
-  const options = { method, headers: state.userId ? { "X-Test-User": state.userId } : {} };
+  const options = { method, headers: { "X-Language": texts.language, ...(state.userId ? { "X-Test-User": state.userId } : {}) } };
   if (data) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(data);
@@ -28,6 +31,7 @@ export const api = {
   list: () => request("api/tenders"),
   create: (t) => request("api/tenders", "POST", t),
   update: (id, t) => request(`api/tenders/${encodeURIComponent(id)}`, "PUT", t),
+  translations: (id) => request(`api/tenders/${encodeURIComponent(id)}/translations`),
   remove: (id) => request(`api/tenders/${encodeURIComponent(id)}`, "DELETE"),
   vote: (id, department, vote) => request(`api/tenders/${encodeURIComponent(id)}/votes/${encodeURIComponent(department)}`, "PUT", { vote }),
   listDepartments: () => request("api/departments"),

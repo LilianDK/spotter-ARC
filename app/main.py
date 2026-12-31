@@ -8,6 +8,7 @@ Aufbau:
   departments.py  Abteilungen
   fields.py       eigene Felder
   auth.py         Anmeldung und Rechte
+  translations.py Eingaben in zwei Sprachen (Regeln: bilingual.py, Ablage: bilingual_texts.py)
   users.py        Testnutzer verwalten
   analysis/       Analyse der Unterlagen mit der KI
   static/         Oberfläche (Aussehen: static/css/theme.css)
@@ -24,6 +25,7 @@ import auth
 import departments
 import fields
 import tenders
+import translations
 import users
 from analysis import routes, tracing
 from analysis.origin import is_foreign
@@ -37,7 +39,9 @@ BUILD = os.getenv("APP_BUILD", "").strip()   # im Cluster der Image-Tag (sha-…
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     remove_old_llm_settings()
+    translations.worker.start()
     yield
+    translations.worker.stop()
     tracing.flush()
 
 

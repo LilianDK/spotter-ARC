@@ -2,6 +2,17 @@
 
 Newest version at the top. The topmost section belongs to the version in `app/VERSION` and is published as a GitHub release after the build.
 
+## 0.13.0 (2026-12-31)
+
+**New**
+- Notes, custom text fields and the notes in the worklist of an analysis are now available in German and English. Whoever changes a text in
+  one language overwrites the other version. Your own language model translates in the background and catches up on what is left over
+  without a connection.
+- Under “Translations”, every translation is listed with source, direction, time, model, prompt version and person.
+
+**Good to know**
+- Titles, clients, names of fields and departments, options, and everything the AI wrote are not translated.
+
 ## 0.12.0 (2026-12-31)
 
 **New**

@@ -1,8 +1,11 @@
 // Alle Aufrufe an das Backend an einer Stelle
 import { state } from "./state.js";
 
+/** Sprache, in der die Seite eingetragene Texte geladen hat. In ihr gehen Änderungen zurück, auch wenn inzwischen umgeschaltet wurde. */
+export const texts = { language: Lang.current };
+
 /** Mit welchen Rechten gehandelt wird: Der Admin kann in der Übersicht „Ansicht als“ gewählt haben. */
-const asUser = (options) => (state.userId ? { ...options, headers: { ...options.headers, "X-Test-User": state.userId } } : options);
+const asUser = (options) => ({ ...options, headers: { ...options.headers, "X-Language": texts.language, ...(state.userId ? { "X-Test-User": state.userId } : {}) } });
 
 /** Ohne gültige Anmeldung zurück zur Übersicht, dort steht das Anmeldeformular. */
 function checkLogin(r) {
@@ -103,6 +106,7 @@ export const api = {
   getOpportunity: (id) => request(`../api/analyse/opportunities/${encodeURIComponent(id)}`),
   addOpportunity: (data) => post("../api/analyse/opportunities", data),
   saveOpportunity: (id, data) => put(`../api/analyse/opportunities/${encodeURIComponent(id)}`, data),
+  getTranslations: (id) => request(`../api/analyse/opportunities/${encodeURIComponent(id)}/translations`),
   saveProgress: (id, entry) => put(`../api/analyse/opportunities/${encodeURIComponent(id)}/progress`, entry),
   removeOpportunity: (id) => remove(`../api/analyse/opportunities/${encodeURIComponent(id)}`),
 
