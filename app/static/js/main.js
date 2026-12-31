@@ -92,5 +92,6 @@ addEventListener("hashchange", () => {
   scrollTo(0, 0);
 });
 document.addEventListener("visibilitychange", refresh);
+document.addEventListener("lang:change", () => { if ($("view-login").hidden && state.userId) { renderTable(); renderAnalysis(); } });   // Datum und Zahlen in der Schreibweise der Sprache
 showVersion().catch(() => {});   // nur Anzeige
 start();

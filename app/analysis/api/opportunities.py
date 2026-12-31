@@ -2,13 +2,15 @@
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
 
+import translations
 from analysis.api.common import REPORT_HEADERS
 from analysis.defaults import REPORT_SECTIONS
 from analysis.models import Opportunity, Progress
 from analysis.report_html import render
 from analysis.risk import risk_source
 from analysis.storage import opportunities as store
-from auth import ADMIN_ONLY, EDITORS
+from auth import ADMIN_ONLY, EDITORS, CurrentUser
+from translations import Language
 
 TOP = 3   # so viele Ziffern und Fragen zeigt die Übersicht
 router = APIRouter(prefix="/opportunities")
@@ -37,8 +39,15 @@ def create(body: Opportunity):
 
 
 @router.get("/{opportunity_id}")
-def get_one(opportunity_id: str):
-    return {**_found(store.load(opportunity_id)), "titles": TITLES}
+def get_one(opportunity_id: str, lang: Language):
+    found = _found(store.load(opportunity_id))
+    return {**found, "progress": translations.progress(opportunity_id, found["progress"], lang), "titles": TITLES}
+
+
+@router.get("/{opportunity_id}/translations")
+def get_translations(opportunity_id: str):
+    """Herkunft der Übersetzungen in der Arbeitsliste."""
+    return translations.of_file(opportunity_id, _found(store.load(opportunity_id))["progress"])
 
 
 @router.get("/{opportunity_id}/brief")
@@ -66,8 +75,11 @@ def replace(opportunity_id: str, body: Opportunity):
 
 
 @router.put("/{opportunity_id}/progress", dependencies=EDITORS)
-def put_progress(opportunity_id: str, body: Progress):
-    _found(store.set_progress(opportunity_id, body.model_dump()))
+def put_progress(opportunity_id: str, body: Progress, lang: Language, user: CurrentUser):
+    entries = _found(store.load(opportunity_id))["progress"]
+    entry = {**body.model_dump(), "note": translations.accept_note(opportunity_id, body.note, entries, lang, user.name)}
+    _found(store.set_progress(opportunity_id, entry))
+    translations.worker.wake()
     return body
 
 

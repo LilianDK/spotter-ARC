@@ -10,7 +10,7 @@
 //      chat: [] }                                                   Verlauf, füllt dieses Modul
 // onSource(passage): Klick auf eine Quelle. passage ist der Absatz aus t.passages.
 // Aussehen: css/components.css, Abschnitt „Chat mit den Unterlagen“. Die Aufrufe gehen relativ zur Adresse der Seite an api/chat/….
-import { count, errorHtml, esc } from "./dom.js";
+import { asIs, count, errorHtml, esc } from "./dom.js";
 import { api } from "./api.js";
 import { indexPassages } from "./embed.js";
 import { hint, place, refs } from "./viewer/html.js";
@@ -125,7 +125,7 @@ function answerHtml(c) {
   const { found, points } = c.answer;
   const where = c.numbers.length === c.passages.length ? "In den Unterlagen" : "In den gefundenen Textstellen";
   const missing = found ? "" : `<p>${where} steht dazu keine Antwort. Eine andere Formulierung kann helfen.</p>`;
-  return missing + points.map((p) => `<p>${esc(p.text)} ${found || p.sources.length ? refs(c, p) : ""}</p>`).join("") + basisHtml(c);
+  return missing + points.map((p) => `<p>${asIs(p.text)} ${found || p.sources.length ? refs(c, p) : ""}</p>`).join("") + basisHtml(c);
 }
 
 function logHtml(t) {
@@ -133,7 +133,7 @@ function logHtml(t) {
     if (t.readable) return hint(INTRO);
     return hint(t.running ? "Fragen sind möglich, sobald der Text der Unterlagen ausgelesen ist." : "Aus den Unterlagen konnte kein Text gelesen werden.");
   }
-  return t.chat.map((c, i) => `<div class="chat-question">${esc(c.question)}</div><div class="chat-answer" data-entry="${i}">${answerHtml(c)}</div>`).join("")
+  return t.chat.map((c, i) => `<div class="chat-question" translate="no">${esc(c.question)}</div><div class="chat-answer" data-entry="${i}">${answerHtml(c)}</div>`).join("")
     + (busy(t) ? "" : '<div class="part-tools"><button class="secondary" type="button" data-forget>Neues Gespräch</button></div>');
 }
 

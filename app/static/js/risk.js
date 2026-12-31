@@ -14,7 +14,7 @@ const list = (items) => `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}<
 
 /** Begründung der Ampel. rulesChanged: letzte Änderung der Regeln oder null, home: Weg zur Übersicht. */
 export function whyHtml(light, rulesChanged, home = "") {
-  const day = rulesChanged ? `Regeln vom ${new Date(rulesChanged).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })}` : "Standardregeln";
+  const day = rulesChanged ? `Regeln vom ${new Date(rulesChanged).toLocaleDateString(Lang.locale, { day: "2-digit", month: "2-digit", year: "numeric" })}` : "Standardregeln";
   return `<div class="why"><strong>Warum ${COLORS[light.level] || "ohne Farbe"}?</strong>
     ${light.reasons.length ? list(light.reasons) : ""}
     ${light.gaps.length ? `<p>${light.level ? "Die Prüfung war nicht vollständig, es kann mehr Risiken geben:" : "Keine Regel für Rot oder Gelb trifft zu, aber die Prüfung war nicht vollständig:"}</p>${list(light.gaps)}` : ""}

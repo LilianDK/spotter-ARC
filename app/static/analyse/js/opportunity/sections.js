@@ -1,5 +1,5 @@
 // Inhalt des Opportunity Files, geordnet nach dem, was für das Angebot gebraucht wird
-import { count, esc } from "../dom.js";
+import { asIs, count, esc } from "../dom.js";
 import { VERDICTS } from "../state.js";
 import { hint, label, points, refs } from "../viewer/html.js";
 import { taskHtml } from "./progress.js";
@@ -8,7 +8,7 @@ const NOTHING = hint("In den Unterlagen nichts gefunden.");
 const TASKS = ["muss", "nachweise", "deliverables", "kompetenzen", "soll"];   // Bestandteile der Arbeitsliste
 const TERMS = ["vertragsmodell", "haftung", "strafen", "ip", "zahlung", "kuendigung", "compliance"];
 
-const date = (iso) => new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+const date = (iso) => new Date(iso).toLocaleDateString(Lang.locale, { day: "2-digit", month: "2-digit", year: "numeric" });
 
 // ---------- Kopf ----------
 /** Tage bis zur Abgabe, nach Kalendertagen am Ort des Lesers. */
@@ -25,16 +25,16 @@ export function headHtml(t, savedAt) {
     ["Einstufung", VERDICTS[t.verdict] || VERDICTS.unklar],
     ["Auftraggeber", t.client || "nicht erkannt"],
     ["Abgabefrist", t.deadline ? `${date(t.deadline)} (${daysLeft(t.deadline)})` : "nicht erkannt"],
-    ["Volumen", t.volume_eur == null ? "nicht genannt" : `${t.volume_eur.toLocaleString("de-DE")} €`],
+    ["Volumen", t.volume_eur == null ? "nicht genannt" : `${t.volume_eur.toLocaleString(Lang.locale)} €`],
     ["Stand", date(savedAt)],
   ];
-  return `<h1>${esc(t.title)}</h1><dl class="facts">${facts.map(([k, v]) => `<div><dt class="label">${k}</dt><dd>${esc(v)}</dd></div>`).join("")}<div><dt class="label">Vertragsrisiko</dt><dd id="risk-fact"></dd></div></dl>
+  return `<h1 translate="no">${esc(t.title)}</h1><dl class="facts">${facts.map(([k, v]) => `<div><dt class="label">${k}</dt><dd>${esc(v)}</dd></div>`).join("")}<div><dt class="label">Vertragsrisiko</dt><dd id="risk-fact"></dd></div></dl>
     <p class="lead">Arbeitsgrundlage für das Angebot. Von einem lokalen Sprachmodell erstellt, es kann Anforderungen übersehen oder falsch deuten. Vor der Abgabe anhand der Unterlagen prüfen.</p>
     ${t.warnings.length ? `<details class="notice warn"><summary>${count(t.warnings.length, "Hinweis", "Hinweise")} zur Auswertung, Angaben können fehlen</summary><ul>${t.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}`;
 }
 
 // ---------- Bausteine ----------
-const itemHtml = (t, i) => `${i.label ? `<strong>${esc(i.label)}</strong> ` : ""}${esc(i.text)} ${refs(t, i)}${i.unverified ? ' <span class="no-source">Zahl prüfen</span>' : ""}`;
+const itemHtml = (t, i) => `${i.label ? `<strong translate="no">${esc(i.label)}</strong> ` : ""}${asIs(i.text)} ${refs(t, i)}${i.unverified ? ' <span class="no-source">Zahl prüfen</span>' : ""}`;
 
 /** Alle Angaben zu einem Bestandteil, gleichlautende einmal. Ohne sie die verdichteten aus dem Bericht. */
 function all(t, key) {
@@ -72,12 +72,12 @@ function tasks(t, titles, progress) {
   });
   // Nach einer neuen Auswertung können Einträge anders lauten. Ihre Notizen gehen nicht verloren
   const old = progress.filter((x) => TASKS.includes(x.section) && !known.has(`${x.section}|${x.text}`));
-  return groups.join("") + (old.length ? label("Aus einer früheren Auswertung") + taskList(old.map((x) => taskHtml(progress, x.section, x.text, esc(x.text)))) : "");
+  return groups.join("") + (old.length ? label("Aus einer früheren Auswertung") + taskList(old.map((x) => taskHtml(progress, x.section, x.text, asIs(x.text)))) : "");
 }
 
-const riskHtml = (t, c) => `<div class="evidence risk-${c.risk}"><span class="risk">Risiko ${c.risk}</span> <strong>${esc([c.clause, c.topic].filter(Boolean).join(" · "))}</strong>
-  ${c.quote ? `<q>${esc(c.quote)}</q>` : ""}<span class="finding">${esc(c.issue)} ${refs(t, c)}</span>
-  ${c.measure ? `<span class="finding"><strong>Handlungsmöglichkeit:</strong> ${esc(c.measure)}</span>` : ""}
+const riskHtml = (t, c) => `<div class="evidence risk-${c.risk}"><span class="risk">Risiko ${c.risk}</span> <strong translate="no">${esc([c.clause, c.topic].filter(Boolean).join(" · "))}</strong>
+  ${c.quote ? `<q translate="no">${esc(c.quote)}</q>` : ""}<span class="finding">${asIs(c.issue)} ${refs(t, c)}</span>
+  ${c.measure ? `<span class="finding"><strong>Handlungsmöglichkeit:</strong> ${asIs(c.measure)}</span>` : ""}
   ${(c.topics || []).length ? `<span class="finding"><strong>Thema der Risiko-Ampel:</strong> ${esc(c.topics.join(", "))}</span>` : ""}
   ${c.legal ? '<span class="finding">Legal hat Vergleichbares schon beanstandet.</span>' : ""}</div>`;
 
@@ -90,21 +90,21 @@ function questions(t, titles, progress) {
     if (!p.questions) return p.summary.length || p.error ? label(esc(p.name)) + hint("Der Fragenkatalog konnte nicht erstellt werden.") : "";
     const rows = p.questions.map((q) => {
       known.add(q.question);
-      return taskHtml(progress, "fragen", q.question, `<strong>${esc(q.question)}</strong>
-        <span class="question-why">${esc([q.topic, q.issue].filter(Boolean).join(": "))} ${refs(t, q)}</span>`);
+      return taskHtml(progress, "fragen", q.question, `<strong translate="no">${esc(q.question)}</strong>
+        <span class="question-why">${asIs([q.topic, q.issue].filter(Boolean).join(": "))} ${refs(t, q)}</span>`);
     });
     return label(esc(p.name)) + taskList(rows);
   });
   const old = progress.filter((x) => x.section === "fragen" && !known.has(x.text));
   return (groups.join("") || hint("Keine offenen Fragen gefunden."))
-    + (old.length ? label("Aus einer früheren Auswertung") + taskList(old.map((x) => taskHtml(progress, "fragen", x.text, esc(x.text)))) : "")
+    + (old.length ? label("Aus einer früheren Auswertung") + taskList(old.map((x) => taskHtml(progress, "fragen", x.text, asIs(x.text)))) : "")
     + label(titles.risiken) + list(t, all(t, "risiken"));
 }
 
 const anatomy = (t) => t.parts.map((p) => `<details class="part"><summary>${esc(p.name)}</summary><div class="part-body">
   ${p.error ? hint(esc(p.error)) : points(t, "Zusammenfassung", p.summary) + points(t, "Deutung", p.interpretation) || NOTHING}</div></details>`).join("") || NOTHING;
 
-const documents = (t) => `<ul>${t.documents.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>`;
+const documents = (t) => `<ul>${t.documents.map((d) => `<li translate="no">${esc(d)}</li>`).join("")}</ul>`;
 
 const SECTIONS = [
   ["auftrag", "Auftrag", briefing],

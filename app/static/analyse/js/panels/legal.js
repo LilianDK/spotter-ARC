@@ -1,5 +1,5 @@
 // Frühere Legal-Kommentare: hochladen, je Organisation verwalten, Prompt für den Abgleich
-import { $, count, errorHtml, esc, okHtml, settings } from "../dom.js";
+import { asIs, $, count, errorHtml, esc, okHtml, settings } from "../dom.js";
 import { api } from "../api.js";
 import { state } from "../state.js";
 import { onOpen, setOpen } from "./accordion.js";
@@ -23,7 +23,7 @@ export function selectedPoints() {
 
 const option = (value, text) => `<option value="${esc(value)}">${esc(text)}</option>`;
 
-const pointHtml = (p) => `<li><strong>${esc(p.topic)}</strong>: ${esc(p.objection)}${p.position ? ` Verlangt wurde: ${esc(p.position)}` : ""}
+const pointHtml = (p) => `<li><strong translate="no">${esc(p.topic)}</strong>: ${asIs(p.objection)}${p.position ? ` Verlangt wurde: ${esc(p.position)}` : ""}
       <span class="question-why">„${esc(p.quote)}“ ${esc(p.location)}</span></li>`;
 
 const documentHtml = (d) => `<details class="part">

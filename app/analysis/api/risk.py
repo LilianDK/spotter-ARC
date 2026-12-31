@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException
 
+import translations
 from analysis import risk, running
 from analysis.models import AnalysisLink, RunningStep
 from analysis.risk import Rules, RulesIn
@@ -10,6 +11,7 @@ from analysis.storage import opportunities, settings
 from auth import ADMIN_ONLY, EDITORS
 from models import Tender
 from store import LOCK, TENDERS
+from translations import Language
 
 router = APIRouter()
 
@@ -56,7 +58,7 @@ def put_running(tender_id: str, body: RunningStep) -> None:
 
 
 @router.put("/tender/{tender_id}/analysis", dependencies=EDITORS)
-def link_analysis(tender_id: str, body: AnalysisLink) -> Tender:
+def link_analysis(tender_id: str, body: AnalysisLink, lang: Language) -> Tender:
     """Auswertung an eine vorhandene Ausschreibung hängen. Deren Angaben bleiben unverändert."""
     if not opportunities.exists(body.analysis_id):
         raise HTTPException(404, "Diese Auswertung gibt es nicht mehr.")
@@ -67,4 +69,4 @@ def link_analysis(tender_id: str, body: AnalysisLink) -> Tender:
             raise HTTPException(409, "Diese Auswertung gehört schon zu einer anderen Ausschreibung.")
         tender.analysis_id = body.analysis_id
         TENDERS.save(tenders)
-        return tender
+    return translations.tender(tender, lang)

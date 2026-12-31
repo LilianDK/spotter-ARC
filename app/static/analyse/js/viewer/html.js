@@ -1,6 +1,6 @@
 // Bausteine der Ansicht: Quellenverweise und Listen mit Fundstellen.
 // Die data-Attribute der Knöpfe wertet index.js aus.
-import { esc } from "../dom.js";
+import { asIs, esc } from "../dom.js";
 
 export const label = (text) => `<span class="label">${text}</span>`;
 export const hint = (html) => `<p class="hint">${html}</p>`;
@@ -18,5 +18,5 @@ export const refs = (t, p) => (p.sources.length
 
 /** Überschrift und Aussagen mit Quellen, leer ohne Aussagen. */
 export const points = (t, title, list) => (list.length
-  ? `${label(title)}<ul>${list.map((p) => `<li>${esc(p.text)} ${refs(t, p)}</li>`).join("")}</ul>`
+  ? `${label(title)}<ul>${list.map((p) => `<li>${asIs(p.text)} ${refs(t, p)}</li>`).join("")}</ul>`
   : "");

@@ -12,6 +12,9 @@
       location.replace(location.pathname + "/" + location.search + location.hash);
     }
   </script>
+  <!-- Englisch: Texte in js/lang-en.js, Umschalter in js/lang.js -->
+  <script src="js/lang-en.js"></script>
+  <script src="js/lang.js" data-key="spotter-language"></script>
   <!-- Aussehen anpassen: css/theme.css (Schrift, Abstände, Ecken, Farben) -->
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/base.css">
@@ -31,6 +34,7 @@
     <a href="#admin">Admin</a>
   </nav>
   <span class="spacer"></span>
+  <button class="ghost" type="button" data-lang-switch translate="no">EN</button>
   <label id="user-switch" class="user-switch" hidden><span>Ansicht als</span> <select id="user" class="input compact"></select></label>
   <div id="account" class="user-switch" hidden><span id="account-name"></span> <button id="logout" class="ghost" type="button">Abmelden</button></div>
 </header>
@@ -95,6 +99,7 @@
     <div id="detail-title"></div>
     <div id="votes" class="votes"></div>
     <div id="analysis" class="analysis"></div>
+    <div id="detail-translations" hidden></div>
     <div id="detail-msg" class="msg" role="status"></div>
     <details id="edit"><summary>Angaben zur Ausschreibung</summary><div class="inputs">
       <label class="wide">Titel <input name="title" class="input" maxlength="300"></label>
@@ -110,6 +115,7 @@
       <label class="wide">Link <input name="url" class="input" type="url" maxlength="2000" placeholder="https://"></label>
       <a id="open-link" class="wide" target="_blank" rel="noopener noreferrer" hidden>Ausschreibung öffnen</a>
       <label class="wide">Notiz <textarea name="notes" class="input" rows="4" maxlength="10000"></textarea></label>
+      <p id="detail-language" class="hint wide"></p>
       <div id="custom-inputs" class="custom wide"></div>
       <div class="foot wide">
         <button id="delete" class="ghost" type="button">Löschen</button>

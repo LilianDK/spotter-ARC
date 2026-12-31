@@ -1,7 +1,9 @@
-# Regeln für Änderungen
+# Rules for changes
 
-- Jede Änderung an der App bekommt eine neue Version in `app/VERSION` und oben in `CHANGELOG.md` einen Abschnitt
-  `## <Version> (<Datum>)` mit einer kurzen Zusammenfassung der neuen Funktionen und Korrekturen, auf Deutsch und aus Sicht der Nutzer.
-- `sbom/spotter-arc.spdx.json` und die Image-Tags im Chart schreibt der Workflow nach jedem Build. Nicht von Hand ändern.
-- Python-Abhängigkeiten in `app/requirements.in` ändern und `app/requirements.txt` daraus neu erzeugen (Befehl steht dort).
-- Das Repo und das Image sind öffentlich: keine Klarnamen, internen Hostnamen oder Zugangsdaten.
+- Every change to the app gets a new version in `app/VERSION` and, at the top of `CHANGELOG.md`, a section
+  `## <version> (<date>)` with a short summary of the new features and corrections, in English and from the users' point of view.
+- Documentation on GitHub is written in English. The interface is written in German in the code; add the English version of every new text to
+  `app/static/js/lang-en.js` (checked by `tests/test_lang.py`).
+- The workflow writes `sbom/spotter-arc.spdx.json` and the image tags in the chart after every build. Do not change them by hand.
+- Change Python dependencies in `app/requirements.in` and regenerate `app/requirements.txt` from it (the command is written there).
+- The repository and the image are public: no real names, internal host names or credentials.
