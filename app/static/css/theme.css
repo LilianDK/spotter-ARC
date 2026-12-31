@@ -100,3 +100,6 @@
   --good: #7fe3a8;            /* Risiko niedrig */
   --hit: #ffc46b;             /* Orange = Frist läuft bald ab */
 }
+
+/* Hinweis "Prototyp" oben auf jeder Seite, in Hell und Dunkel gleich */
+:root { --prototype: #ffd54a; --prototype-text: #1a1a1a; }
