@@ -2,6 +2,10 @@
 
 Neueste Version oben. Der oberste Abschnitt gehört zur Version in `app/VERSION` und wird nach dem Build als GitHub-Release veröffentlicht.
 
+## 0.11.1 (2026-12-30)
+
+- Oben auf jeder Seite steht jetzt der Hinweis, dass spotter-ARC ein Prototyp ist und gerade nutzerzentrierte Tests laufen.
+
 ## 0.11.0 (2026-12-30)
 
 **Sicherheit**
