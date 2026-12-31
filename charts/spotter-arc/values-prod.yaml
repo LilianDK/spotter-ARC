@@ -6,7 +6,7 @@
 image:
   repository: docker.io/schiggyldk/spotter-arc
   extractorRepository: docker.io/schiggyldk/spotter-arc-extractor
-  tag: sha-1e64474
+  tag: sha-d5509c9
 auth:
   login: false # Prototyp ohne Anmeldung, true schaltet sie wieder ein
 llm:
