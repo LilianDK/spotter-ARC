@@ -93,13 +93,18 @@ async def _models(base_url: str, headers: dict) -> tuple[str, list[str]]:
         async with _client(5, headers) as client:
             r = await client.get(f"{base_url}/models")
     except (httpx.HTTPError, httpx.InvalidURL) as exc:
-        return f"nicht erreichbar ({exc.__class__.__name__})", []
+        return f"nicht erreichbar ({'Zertifikat nicht anerkannt' if _certificate_rejected(exc) else exc.__class__.__name__})", []
     if r.status_code != 200:
         return f"Fehler {r.status_code}", []
     try:
         return "", [m.get("id") for m in r.json().get("data") or [] if m.get("id")]
     except (ValueError, AttributeError):
         return "Antwort ist keine OpenAI-kompatible Modellliste", []
+
+
+def _certificate_rejected(exc: Exception) -> bool:
+    """httpx meldet ein abgelehntes Zertifikat wie jeden anderen Verbindungsfehler als ConnectError."""
+    return "CERTIFICATE_VERIFY_FAILED" in str(exc)
 
 
 def error_text(exc: Exception) -> str:
@@ -113,6 +118,8 @@ def error_text(exc: Exception) -> str:
         return f"KI-Fehler {exc.response.status_code}: {detail or exc.response.text[:300]}"
     if isinstance(exc, httpx.TimeoutException):
         return "Die KI hat nicht rechtzeitig geantwortet."
+    if _certificate_rejected(exc):
+        return "KI nicht erreichbar: Das Zertifikat des Servers wird nicht anerkannt. Abschalten lässt sich die Prüfung mit LLM_VERIFY_SSL=false (im Chart llm.verifySsl)."
     if isinstance(exc, (httpx.HTTPError, httpx.InvalidURL)):
         return f"KI nicht erreichbar ({exc.__class__.__name__})."
     return f"KI-Antwort war unbrauchbar: {exc}"

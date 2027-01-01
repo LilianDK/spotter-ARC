@@ -169,7 +169,7 @@ readable. `kubectl exec … sh` no longer works; use `kubectl debug` to look ins
   change tenders and create fields. Everything else, including deleting, is reserved for the admin, who can try out the rights with “View as”.
 - Other systems create tenders with `POST /api/tenders` and the header `Authorization: Bearer <INTAKE_TOKEN>`. The key
   is in the secret under `intake-token` and allows only this one call. Without sign-in it is not checked.
-- “File from probe-ARC” creates a tender from a file downloaded there (probe-ARC 0.16.0 or later). A direct connection is not necessary.
+- “File from probe-ARC” creates a tender from a file downloaded there (probe-ARC 0.16.0 or later). A direct connection is not necessary. The upload in the analysis recognises these files as well.
   If the title already exists, nothing is created.
 - Entries are maintained by hand and stored in `data/*.json`.
 - At the first start, fictitious entries marked as “Example” appear.
