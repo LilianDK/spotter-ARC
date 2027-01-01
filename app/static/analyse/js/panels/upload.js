@@ -1,9 +1,10 @@
 // Upload von Unterlagen und ZIP-Archiven. Ein ZIP bzw. eine gemeinsame Auswahl ist eine Ausschreibung.
-import { $, base64ToBytes, count, errorHtml, esc } from "../dom.js";
+import { $, asIs, base64ToBytes, count, errorHtml, esc, okHtml } from "../dom.js";
 import { api } from "../api.js";
 import { newTender, state } from "../state.js";
 import { analyze } from "../analysis/index.js";
 import { showTender } from "../viewer/index.js";
+import { readProbeFile, sameTender } from "../../../js/probe-file.js";
 
 const TYPES = /\.(pdf|docx|xlsx|txt|md|csv|json)$/i;
 const isZip = (f) => /\.zip$/i.test(f.name);
@@ -29,9 +30,29 @@ function setTarget(target) {
   $("target").textContent = target ? `Die nächsten Unterlagen gehören zu „${target.title}“.${target.analysisId ? " Sie ersetzen die bisherige Auswertung, Haken und Notizen bleiben." : ""}` : "";
 }
 
+/** Datei aus probe-ARC: Die Auswertung ist dort schon gelaufen, hier entsteht ohne KI nur der Eintrag in der Übersicht.
+    Liefert die Meldung dazu oder null bei jeder anderen Datei. */
+async function importProbeFile(file) {
+  if (!/\.json$/i.test(file.name)) return null;
+  try {
+    const entry = readProbeFile(await file.text());
+    if (!entry) return null;
+    const existing = sameTender(await api.listTenders(), entry.title);
+    const { id, title } = existing || await api.createTender(entry);
+    return `${okHtml(existing ? "Diese Ausschreibung gibt es schon, es wurde nichts geändert." : "Datei aus probe-ARC erkannt, Ausschreibung angelegt.")}
+      ${asIs(title)} · <a href="../#ausschreibung-${encodeURIComponent(id)}">In der Übersicht öffnen</a>`;
+  } catch (err) {
+    return errorHtml(`${file.name}: ${err.message}`);
+  }
+}
+
 async function handleFiles(fileList) {
-  const all = [...fileList];
+  const all = [];
   const notes = [];
+  for (const file of fileList) {
+    const note = await importProbeFile(file);
+    if (note) notes.push(note); else all.push(file);
+  }
   const single = all.filter((f) => TYPES.test(f.name));
   const other = all.filter((f) => !TYPES.test(f.name) && !isZip(f));
   if (other.length) notes.push(errorHtml(`Dateityp nicht unterstützt: ${other.map((f) => f.name).join(", ")}`));
@@ -73,6 +94,6 @@ export async function initUpload() {
   const drop = $("drop");
   ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
-  drop.addEventListener("drop", (e) => handleFiles(e.dataTransfer.files));
-  $("file-input").addEventListener("change", (e) => { handleFiles(e.target.files); e.target.value = ""; });
+  drop.addEventListener("drop", (e) => handleFiles([...e.dataTransfer.files]));
+  $("file-input").addEventListener("change", (e) => { handleFiles([...e.target.files]); e.target.value = ""; });
 }

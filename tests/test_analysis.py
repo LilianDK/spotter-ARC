@@ -407,3 +407,9 @@ def test_foreign_links_can_still_open_pages():
 def test_json_without_content_type_is_rejected():
     r = client.post("/api/analyse/opportunities", content=b'{"title": "Fremd"}')
     assert r.status_code == 422
+
+
+def test_rejected_certificate_is_named():
+    rejected = httpx.ConnectError("[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate")
+    assert "Zertifikat" in llm_client.error_text(rejected) and "llm.verifySsl" in llm_client.error_text(rejected)
+    assert llm_client.error_text(httpx.ConnectError("[Errno 111] Connection refused")) == "KI nicht erreichbar (ConnectError)."

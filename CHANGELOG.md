@@ -2,6 +2,13 @@
 
 Newest version at the top. The topmost section belongs to the version in `app/VERSION` and is published as a GitHub release after the build.
 
+## 0.14.1 (2027-01-01)
+
+**Corrected**
+- A file downloaded in probe-ARC (.spotter.json) can now also be dropped into the analysis. spotter-ARC recognises it and creates the tender
+  straight away, without the AI. Before, it was analysed like a tender document. If the title already exists, nothing is changed.
+- If the AI server cannot be reached because its certificate is not trusted, the message now says so and names the setting.
+
 ## 0.14.0 (2027-01-01)
 
 **New**
