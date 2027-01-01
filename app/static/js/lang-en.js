@@ -140,7 +140,7 @@ window.LANG_EN = {
   // Hochladen
   "Unterlagen hochladen": "Upload documents",
   "Unterlagen oder ZIP hochladen": "Upload documents or ZIP",
-  "Dateien hierher ziehen oder klicken: PDF, Word (.docx), Excel (.xlsx), Text oder ZIP. Jedes ZIP-Archiv gilt als eine Ausschreibung. Einzelne Dateien, die Sie zusammen auswählen, gehören ebenfalls zu einer Ausschreibung.": "Drag files here or click: PDF, Word (.docx), Excel (.xlsx), text or ZIP. Each ZIP archive counts as one tender. Individual files that you select together also belong to one tender.",
+  "Dateien hierher ziehen oder klicken: PDF, Word (.docx), Excel (.xlsx), JSON, Text oder ZIP. Jedes ZIP-Archiv gilt als eine Ausschreibung. Einzelne Dateien, die Sie zusammen auswählen, gehören ebenfalls zu einer Ausschreibung.": "Drag files here or click: PDF, Word (.docx), Excel (.xlsx), JSON, text or ZIP. Each ZIP archive counts as one tender. Individual files that you select together also belong to one tender.",
   "Dateityp nicht unterstützt: {a}": "File type not supported: {a}",
   "Dateityp nicht unterstützt. Möglich sind: {a}": "File type not supported. Possible types: {a}",
   "{a} wird entpackt …": "Unpacking {a} …",
@@ -157,6 +157,7 @@ window.LANG_EN = {
   "Seite {n}": "Page {n}",
   "Seite {n}, Kommentar": "Page {n}, comment",
   "Abschnitt „{a}“": "Section “{a}”",
+  "Eintrag {n}": "Entry {n}",
   "Zeilen {a}–{b}": "Rows {a}–{b}",
   "Absatz {n}": "Paragraph {n}",
   // Liste der Ausschreibungen und Menü

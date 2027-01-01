@@ -102,7 +102,7 @@
             <input id="legal-org" class="input" list="legal-names" maxlength="100" placeholder="z. B. Name der Rechtsabteilung oder des Auftraggebers">
             <datalist id="legal-names"></datalist>
             <button id="legal-pick" data-edit class="secondary" type="button">Kommentare hochladen</button>
-            <input id="legal-file" type="file" accept=".pdf,.docx,.xlsx,.txt,.md,.csv" multiple hidden>
+            <input id="legal-file" type="file" accept=".pdf,.docx,.xlsx,.txt,.md,.csv,.json" multiple hidden>
           </div>
           <label for="legal-scope">Abgleich mit</label>
           <select id="legal-scope" class="input"></select>
@@ -165,9 +165,9 @@
       <div id="upload-box" class="acc-body">
         <p id="target" class="notice" hidden></p>
         <label id="drop" class="drop">
-          <input id="file-input" type="file" accept=".pdf,.docx,.xlsx,.txt,.md,.csv,.zip" multiple hidden>
+          <input id="file-input" type="file" accept=".pdf,.docx,.xlsx,.txt,.md,.csv,.json,.zip" multiple hidden>
           <strong>Unterlagen oder ZIP hochladen</strong>
-          <span>Dateien hierher ziehen oder klicken: PDF, Word (.docx), Excel (.xlsx), Text oder ZIP. Jedes ZIP-Archiv gilt als eine Ausschreibung. Einzelne Dateien, die Sie zusammen auswählen, gehören ebenfalls zu einer Ausschreibung.</span>
+          <span>Dateien hierher ziehen oder klicken: PDF, Word (.docx), Excel (.xlsx), JSON, Text oder ZIP. Jedes ZIP-Archiv gilt als eine Ausschreibung. Einzelne Dateien, die Sie zusammen auswählen, gehören ebenfalls zu einer Ausschreibung.</span>
         </label>
         <p id="upload-msg" class="upload-msg" hidden></p>
       </div>

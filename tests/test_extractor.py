@@ -50,3 +50,27 @@ def test_docx_uses_headings_as_location():
 def test_unreadable_files_are_reported():
     assert client.post("/extract", files={"file": ("a.pdf", b"kaputt")}).status_code == 422
     assert client.post("/extract", files={"file": ("a.exe", b"x")}).status_code == 400
+    assert client.post("/extract", files={"file": ("a.json", b"{kaputt")}).status_code == 422
+
+
+def read_json(data: bytes) -> list[dict]:
+    return client.post("/extract", files={"file": ("a.JSON", data)}).json()["sections"]
+
+
+def test_json_lines_carry_their_path():
+    data = """{"Titel": "Wartung", "Wert": 1200.50, "leer": null, "Lose": [{"Frist": "31.03."}, {"Option": true, "Orte": ["Köln", "Bonn"]}], "Nichts": []}"""
+    expected = [{"label": "", "text": "Titel: Wartung\nWert: 1200.50"},
+                {"label": "Abschnitt „Lose“", "text": "Lose > 1 > Frist: 31.03.\nLose > 2 > Option: ja\nLose > 2 > Orte > 1: Köln\nLose > 2 > Orte > 2: Bonn"}]
+    assert all(read_json(data.encode(encoding)) == expected for encoding in ("utf-8", "utf-8-sig", "utf-16", "cp1252"))
+
+
+def test_json_list_and_single_value():
+    assert read_json(b'[{"a": 1}, {}, "x"]') == [{"label": "Eintrag 1", "text": "a: 1"}, {"label": "Eintrag 3", "text": "x"}]
+    assert read_json(b'"nur Text"') == [{"label": "", "text": "nur Text"}] and read_json(b"{}") == []
+
+
+def test_json_is_limited(monkeypatch):
+    nested = b'{"a":' * 50000 + b"1" + b"}" * 50000
+    assert client.post("/extract", files={"file": ("a.json", nested)}).status_code == 422
+    monkeypatch.setattr(extractor, "MAX_JSON_CHARS", 10)
+    assert client.post("/extract", files={"file": ("a.json", b'{"Lose": ["eins", "zwei"]}')}).status_code == 422
