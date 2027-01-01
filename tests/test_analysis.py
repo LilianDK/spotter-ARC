@@ -356,10 +356,10 @@ def make_zip(files):
 
 
 def test_zip_nested_unsupported_and_too_large():
-    data = make_zip({"a/b.pdf": b"x", "bild.png": b"x", "innen.zip": make_zip({"c.txt": b"y"}), "gross.txt": b"0" * 2000,
+    data = make_zip({"a/b.pdf": b"x", "daten.JSON": b"{}", "bild.png": b"x", "innen.zip": make_zip({"c.txt": b"y"}), "gross.txt": b"0" * 2000,
                      "__MACOSX/._b.pdf": b"", "defekt.zip": b"kein zip"})
     files, skipped = files_from_zip(data, 1000)
-    assert [f[0] for f in files] == ["a/b.pdf", "innen.zip/c.txt"]
+    assert [f[0] for f in files] == ["a/b.pdf", "daten.JSON", "innen.zip/c.txt"]
     assert len(skipped) == 3
     with pytest.raises(ValueError):
         files_from_zip(b"kein zip", 1000)

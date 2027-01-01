@@ -1,5 +1,6 @@
 """Extractor-Microservice: nimmt eine Unterlage entgegen und liefert ihren Text zurück."""
 import io
+import json
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
@@ -14,6 +15,8 @@ from pdfminer.utils import decode_text
 
 app = FastAPI(title="spotter-ARC Extractor", version="0.1.0")
 MAX_OFFICE_BYTES = 200 * 1024 * 1024  # entpackte Größe von Word-/Excel-Dateien
+MAX_JSON_CHARS = 50 * 1024 * 1024     # Textlänge einer ausgelesenen JSON-Datei, lange Pfade können sie stark vergrößern
+MAX_KEY = 120                         # längere JSON-Schlüssel werden gekürzt
 LINES_PER_SECTION = 20                # Textdateien: so viele Zeilen je Fundstelle
 HEADING_STYLES = ("heading", "berschrift", "überschrift", "title", "titel")   # Word-Formatvorlagen, auch deutsche
 
@@ -115,7 +118,47 @@ def _plain(data: bytes) -> Extracted:
                       for i in range(0, len(lines), LINES_PER_SECTION)])
 
 
-READERS = {".pdf": _pdf, ".docx": _docx, ".xlsx": _xlsx, ".txt": _plain, ".md": _plain, ".csv": _plain}
+def _json_lines(value, path: str = ""):
+    """Jeder Wert eine Zeile mit seinem ganzen Pfad, z. B. "Lose > 2 > Frist: 31.03.". So bleibt auch ein Ausschnitt verständlich.
+    Leere Werte entfallen, Listen zählen ab 1."""
+    if isinstance(value, (dict, list)):
+        for key, item in value.items() if isinstance(value, dict) else enumerate(value, 1):
+            yield from _json_lines(item, f"{path} > {str(key)[:MAX_KEY]}" if path else str(key)[:MAX_KEY])
+    elif value not in (None, ""):
+        text = {True: "ja", False: "nein"}[value] if isinstance(value, bool) else value
+        yield f"{path}: {text}" if path else text
+
+
+def _json(data: bytes) -> Extracted:
+    """Fundstelle ist der oberste Schlüssel oder bei einer Liste die Nummer des Eintrags."""
+    numbers_as_written = {"parse_int": str, "parse_float": str}   # 1200.50 soll nicht zu 1200.5 werden
+    try:
+        content = json.loads(data, **numbers_as_written)
+    except UnicodeDecodeError:
+        content = json.loads(data.decode("cp1252", errors="replace"), **numbers_as_written)
+    if isinstance(content, dict):
+        entries = [(f"Abschnitt „{key[:MAX_KEY]}“" if isinstance(value, (dict, list)) else "", {key: value}) for key, value in content.items()]
+    elif isinstance(content, list):
+        entries = [(f"Eintrag {i}", value) for i, value in enumerate(content, 1)]
+    else:
+        entries = [("", content)]
+    sections, size = [], 0
+    for label, value in entries:
+        lines = []
+        for line in _json_lines(value):
+            size += len(line)
+            if size > MAX_JSON_CHARS:
+                raise ValueError("Datei ist ausgelesen zu groß")
+            lines.append(line)
+        if lines and sections and not label and not sections[-1]["label"]:   # einzelne Angaben nebeneinander bleiben zusammen
+            sections[-1]["text"] += "\n" + "\n".join(lines)
+        elif lines:
+            sections.append(_section(label, lines))
+    return Extracted(sections)
+
+
+READERS = {".pdf": _pdf, ".docx": _docx, ".xlsx": _xlsx, ".txt": _plain, ".md": _plain, ".csv": _plain,
+           ".json": _json}
 
 
 @app.post("/extract")

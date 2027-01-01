@@ -5,7 +5,7 @@ import { newTender, state } from "../state.js";
 import { analyze } from "../analysis/index.js";
 import { showTender } from "../viewer/index.js";
 
-const TYPES = /\.(pdf|docx|xlsx|txt|md|csv)$/i;
+const TYPES = /\.(pdf|docx|xlsx|txt|md|csv|json)$/i;
 const isZip = (f) => /\.zip$/i.test(f.name);
 
 function setUploadMsg(html) { const el = $("upload-msg"); el.innerHTML = html; el.hidden = !html; }

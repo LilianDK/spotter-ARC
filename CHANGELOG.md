@@ -2,6 +2,16 @@
 
 Newest version at the top. The topmost section belongs to the version in `app/VERSION` and is published as a GitHub release after the build.
 
+## 0.14.0 (2027-01-01)
+
+**New**
+- The analysis now also accepts JSON files (.json) as tender documents, individually or inside a ZIP archive. The same applies to legal
+  comments. Every value is read together with its full path, for example “Lots > 2 > Deadline”, and the source shows the section it comes from.
+
+**Good to know**
+- Empty values in a JSON file are left out. A damaged JSON file is reported as unreadable.
+- “File from probe-ARC” in the overview works as before and only accepts files from probe-ARC.
+
 ## 0.13.0 (2026-12-31)
 
 **New**

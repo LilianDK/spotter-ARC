@@ -4,7 +4,7 @@ import zipfile
 import zlib
 from pathlib import PurePosixPath
 
-DOC_TYPES = (".pdf", ".docx", ".xlsx", ".txt", ".md", ".csv")
+DOC_TYPES = (".pdf", ".docx", ".xlsx", ".txt", ".md", ".csv", ".json")
 MAX_FILES = 500                       # höchstens so viele Dateien pro Archiv
 MAX_DEPTH = 2                         # ZIPs im ZIP bis zu dieser Tiefe öffnen
 MAX_TOTAL_BYTES = 100 * 1024 * 1024   # entpackte Gesamtgröße, schützt den Arbeitsspeicher
